@@ -28,11 +28,26 @@ digital clock, with a Wake button to come back.
 
 ![Sleep screen](docs/screenshots/chart-sleep.png)
 
+A new pet starts by asking which colour egg the child likes. Finishing the first full day hatches
+it, with a short cracking animation:
+
+| Pick an egg | It hatched! |
+| --- | --- |
+| ![Egg picker](docs/screenshots/pet-egg-picker.png) | ![Hatch ceremony](docs/screenshots/pet-hatched.png) |
+
+The Pet tab is the pet's room. Snack, Play and cleaning up the poop each earn a little capped XP,
+Forms opens the book of evolutions, and Dress opens the wardrobe. Locked items show a question mark
+until a whole week is finished.
+
+| Pet tab | Dress sheet |
+| --- | --- |
+| ![Pet tab](docs/screenshots/pet-tab.png) | ![Dress sheet](docs/screenshots/pet-dress.png) |
+
 The parent-facing admin page sets the name, rewards and chores:
 
 ![Admin page](docs/screenshots/admin.png)
 
-The screenshots use the default config and the public handle LittleNugget.
+The screenshots use the default config and the public handle LittleNugget. The pet in them is a scratch one called Pip, seeded for the shots.
 
 ## The design constraint
 
