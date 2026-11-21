@@ -9,8 +9,15 @@ no cloud, no third party.
 
 Shown on an iPad mini in landscape. Each chore is a sticker that presses in and gets a heart stamp when
 it is done. A small pixel pet in a handheld frame mirrors the day's progress: asleep at zero chores,
-awake after the first, bouncing from halfway, dancing when everything is done. It cannot get sick or
-die, so it never punishes a missed day. The pet is an original drawing, not a licensed character.
+awake after the first, bouncing from halfway, dancing when everything is done. The pet is an original
+drawing, not a licensed character.
+
+The pet also grows. It starts as an egg in a colour the child picks, hatches after the first full day,
+and evolves through baby, kid, teen and grown-up over roughly ten weeks, with a level bar between
+evolutions. A Pet tab shows its room, where the child can give it a snack, play, and clean up after it
+for small capped XP, dress it in accessories unlocked by finishing a whole week, and browse a book of
+its forms. XP only ever goes up: it cannot get sick or die, and time away earns a welcome-back gift
+instead of a penalty.
 
 | Nothing done yet | Halfway | All done |
 | --- | --- | --- |
@@ -29,12 +36,15 @@ The screenshots use the default config and the public handle LittleNugget.
 
 ## The design constraint
 
-The server stores the chore **list** only. It never stores which chores are done, or when.
-Completion state lives entirely in the browser's local storage on the device.
+The server stores the chore **list** and the pet's progress. It never stores which chores are
+done. Which chores are ticked lives entirely in the browser's local storage on the device. The page
+reports only a count ("4 of 6 today") and the server keeps that day's highest count so XP can only
+go up. The pet file holds XP, stage, name, colour, unlocked items, a best-streak number and a few
+timestamps.
 
-That is a deliberate trade. It means completion does not sync across devices, and clearing
-browser data resets the day. In exchange, a compromise of the server reveals a list of chores
-and nothing whatsoever about a child's actual behaviour.
+That is a deliberate trade. Ticks do not sync across devices, and clearing browser data resets the
+day, but the pet survives because it lives on the server. A compromise of the server reveals a list of
+chores and a rough activity level, and nothing about which specific chores a child did.
 
 The full reasoning, including what went wrong along the way, is in [WRITEUP.md](WRITEUP.md).
 
@@ -59,7 +69,7 @@ CHOREBOARD_DATA=/srv/choreboard ./rebuild.sh
 
 The parent-facing admin page is at `/admin`. It sets the child's display name, the daily and
 weekly chore lists, and the reward text for each. Config is written to `/data/config.json`
-and seeded with defaults on first run.
+and seeded with defaults on first run. The pet is stored in `/data/pet.json`. The admin page can also give the pet bonus XP.
 
 There is no authentication on `/admin`. It is designed for a single trusted household on a
 LAN, not for the public internet. Do not expose this to the internet as-is. The write-up is
@@ -69,12 +79,14 @@ explicit about what would have to change first.
 
 | Path | Purpose |
 | --- | --- |
-| `app.py` | Flask app, config read/write, JSON API |
+| `app.py` | Flask app, config read/write, JSON API, pet routes |
+| `pet.py` | Pet rules: XP, stages, care caps, streak, atomic JSON store (pure functions) |
+| `test_pet.py` | Plain-assert tests for `pet.py`: `python3 test_pet.py` |
 | `templates/chart.html` | The kid-facing chart, completion state in localStorage |
 | `templates/admin.html` | Parent-facing config editor |
-| `static/` | Favicon and the bundled JetBrains Mono font files |
+| `static/` | Favicon, the bundled JetBrains Mono fonts and `pet-art.js` (all pixel art) |
 | `docs/screenshots/` | Screenshots used in this README |
-| `Dockerfile` | python:3.11-slim, Flask, port 8090, `/data` volume, copies `templates/` and `static/` |
+| `Dockerfile` | python:3.11-slim, Flask, port 8090, `/data` volume, copies `app.py`, `pet.py`, `templates/` and `static/` |
 | `rebuild.sh` | Build and restart the container |
 
 ## Licence

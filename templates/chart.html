@@ -51,8 +51,8 @@ html, body {
   border: 3px solid var(--navy);
   border-radius: 16px;
   box-shadow: 0 4px 0 var(--navy);
-  padding: 7px 16px 8px;
-  margin-left: 12px;
+  padding: 7px 12px 8px;
+  margin-left: 10px;
   text-align: center;
   font-size: 20px; font-weight: 700;
   cursor: pointer;
@@ -151,7 +151,7 @@ html, body {
   border-radius: 140px 140px 70px 70px;
   box-shadow: 0 7px 0 var(--navy);
   margin-bottom: 7px;
-  padding: 34px 22px 22px;
+  padding: 34px 22px 18px;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   min-height: 0;
 }
@@ -163,7 +163,7 @@ html, body {
 }
 .lcd {
   position: relative;
-  width: 100%; height: 268px;
+  width: 100%; height: 252px;
   background: #eaf7fc;
   border: 4px solid var(--navy); border-radius: 18px;
   box-shadow: inset 0 0 0 4px #cfeaf7;
@@ -184,32 +184,125 @@ html, body {
 .pet.happy { -webkit-animation: bob 0.8s steps(1, end) infinite; animation: bob 0.8s steps(1, end) infinite; }
 .pet.dance { -webkit-animation: hop 0.5s steps(1, end) infinite; animation: hop 0.5s steps(1, end) infinite; }
 .pet.cheer { -webkit-animation: hop 0.25s steps(1, end) 3; animation: hop 0.25s steps(1, end) 3; }
+/* the egg rocks harder the closer it is to hatching */
+.pet.wobS { -webkit-animation: wobble 2.4s steps(1, end) infinite; animation: wobble 2.4s steps(1, end) infinite; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
+.pet.wobM { -webkit-animation: wobble 1.2s steps(1, end) infinite; animation: wobble 1.2s steps(1, end) infinite; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
+.pet.wobF { -webkit-animation: wobble 0.5s steps(1, end) infinite; animation: wobble 0.5s steps(1, end) infinite; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
 @-webkit-keyframes breathe { 0%{-webkit-transform:translateY(0)} 50%{-webkit-transform:translateY(4px)} 100%{-webkit-transform:translateY(0)} }
 @keyframes breathe { 0%{transform:translateY(0)} 50%{transform:translateY(4px)} 100%{transform:translateY(0)} }
 @-webkit-keyframes bob { 0%{-webkit-transform:translateY(0)} 50%{-webkit-transform:translateY(-8px)} 100%{-webkit-transform:translateY(0)} }
 @keyframes bob { 0%{transform:translateY(0)} 50%{transform:translateY(-8px)} 100%{transform:translateY(0)} }
 @-webkit-keyframes hop { 0%{-webkit-transform:translateY(0)} 50%{-webkit-transform:translateY(-26px)} 100%{-webkit-transform:translateY(0)} }
 @keyframes hop { 0%{transform:translateY(0)} 50%{transform:translateY(-26px)} 100%{transform:translateY(0)} }
+@-webkit-keyframes wobble { 0%{-webkit-transform:rotate(0)} 25%{-webkit-transform:rotate(-7deg)} 50%{-webkit-transform:rotate(0)} 75%{-webkit-transform:rotate(7deg)} 100%{-webkit-transform:rotate(0)} }
+@keyframes wobble { 0%{transform:rotate(0)} 25%{transform:rotate(-7deg)} 50%{transform:rotate(0)} 75%{transform:rotate(7deg)} 100%{transform:rotate(0)} }
 @-webkit-keyframes zzz { 0%{opacity:0;-webkit-transform:translateY(8px)} 40%{opacity:1} 100%{opacity:0;-webkit-transform:translateY(-10px)} }
 @keyframes zzz { 0%{opacity:0;transform:translateY(8px)} 40%{opacity:1} 100%{opacity:0;transform:translateY(-10px)} }
 
 .heart { position: absolute; bottom: 90px; width: 28px; height: 25px; -webkit-animation: rise 1.4s steps(7, end) forwards; animation: rise 1.4s steps(7, end) forwards; pointer-events: none; }
 @-webkit-keyframes rise { 0%{opacity:1;-webkit-transform:translateY(0)} 100%{opacity:0;-webkit-transform:translateY(-84px)} }
 @keyframes rise { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-84px)} }
+.gain { position: absolute; left: 0; width: 100%; text-align: center; font-size: 24px; font-weight: 700; color: var(--pink-d); background: transparent; pointer-events: none; z-index: 5; -webkit-animation: rise 1.4s steps(7, end) forwards; animation: rise 1.4s steps(7, end) forwards; }
 
 .dots { display: flex; justify-content: center; flex-wrap: wrap; }
 .dot { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--navy); background: #fff; margin: 3px 4px; transition: background 0.2s; }
 .dot.on { background: var(--pink); }
 .count { font-size: 20px; font-weight: 700; }
+.chip {
+  background: #fff; border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy);
+  padding: 5px 12px 6px; font-family: inherit; font-size: 16px; font-weight: 700; color: var(--text); cursor: pointer;
+}
+.chip:active { transform: translateY(4px); box-shadow: 0 0 0 var(--navy); }
+
+/* PET TAB */
+.petview { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 300px; grid-column-gap: 24px; }
+.pv-left { display: flex; flex-direction: column; min-height: 0; }
+.pv-left .speech { min-height: 60px; margin-bottom: 14px; flex-shrink: 0; }
+.room {
+  position: relative; flex: 1; min-height: 0;
+  border: 4px solid var(--navy); border-radius: 22px; box-shadow: 0 7px 0 var(--navy);
+  margin-bottom: 7px; overflow: hidden; background: #cfeaf7;
+}
+.room-art svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.rpet { position: absolute; width: 260px; height: 260px; cursor: pointer; }
+.poop { position: absolute; width: 44px; height: 44px; cursor: pointer; }
+.poop svg { width: 100%; height: 100%; display: block; }
+.poop.gone { -webkit-animation: poof 0.4s steps(4, end) forwards; animation: poof 0.4s steps(4, end) forwards; }
+@-webkit-keyframes poof { 0%{opacity:1;-webkit-transform:scale(1)} 100%{opacity:0;-webkit-transform:scale(1.8)} }
+@keyframes poof { 0%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.8)} }
+.toy { position: absolute; width: 40px; height: 40px; pointer-events: none; }
+.toy svg { width: 100%; height: 100%; display: block; }
+.toy.drop { -webkit-animation: drop 0.9s steps(8, end) forwards; animation: drop 0.9s steps(8, end) forwards; }
+.toy.roll { -webkit-animation: roll 2s steps(14, end) forwards; animation: roll 2s steps(14, end) forwards; }
+@-webkit-keyframes drop { 0%{-webkit-transform:translateY(-230px)} 100%{-webkit-transform:translateY(0)} }
+@keyframes drop { 0%{transform:translateY(-230px)} 100%{transform:translateY(0)} }
+@-webkit-keyframes roll { 0%{-webkit-transform:translateX(0) rotate(0deg)} 100%{-webkit-transform:translateX(var(--dx)) rotate(720deg)} }
+@keyframes roll { 0%{transform:translateX(0) rotate(0deg)} 100%{transform:translateX(var(--dx)) rotate(720deg)} }
+
+.pv-right { display: flex; flex-direction: column; min-height: 0; }
+.pcard { background: #fff; border: 3px solid var(--navy); border-radius: 22px; box-shadow: 0 7px 0 var(--navy); padding: 14px 16px 16px; margin-bottom: 20px; text-align: center; }
+.pname { font-size: 32px; font-weight: 700; line-height: 1.1; cursor: pointer; overflow-wrap: break-word; }
+.pstage { font-size: 20px; font-weight: 700; color: var(--muted); margin: 6px 0 12px; }
+.pips { display: flex; justify-content: center; }
+.pip { width: 22px; height: 28px; border: 3px solid var(--navy); background: #fff; margin: 0 2px; }
+.pip.on { background: var(--pink); }
+.pmeta { font-size: 16px; line-height: 1.3; margin-top: 12px; }
+.pbtns { display: flex; margin-bottom: 14px; }
+.pbtn {
+  flex: 1; background: var(--shell); border: 3px solid var(--navy); border-radius: 18px; box-shadow: 0 5px 0 var(--navy);
+  padding: 12px 6px; margin-right: 12px; color: var(--text); font-size: 20px; font-weight: 700; font-family: inherit; cursor: pointer;
+}
+.pbtn:last-child { margin-right: 0; }
+.pbtn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--navy); }
+.pbtn.off { background: #fff; color: var(--muted); box-shadow: 0 0 0 var(--navy); transform: translateY(5px); cursor: default; }
+.streak { font-size: 16px; text-align: center; }
+.eggpick { display: flex; justify-content: center; flex-wrap: wrap; }
+.eggpick button { width: 64px; height: 64px; background: #fff; border: 3px solid var(--navy); border-radius: 14px; margin: 4px; padding: 4px; cursor: pointer; }
+.eggpick button.on { background: var(--sky2); }
+.eggpick svg { width: 100%; height: 100%; display: block; }
+
+/* SHEETS: pop-up cards for picking, naming, gifts, the book and evolution */
+.sheet { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: rgba(31,58,90,0.6); z-index: 800; align-items: flex-start; justify-content: center; padding-top: 28px; }
+.sheet.on { display: flex; }
+.card { background: #fff; border: 3px solid var(--navy); border-radius: 26px; box-shadow: 0 7px 0 var(--navy); padding: 22px 28px 24px; max-width: 900px; text-align: center; }
+.card { min-width: 420px; }
+.card h2 { font-size: 32px; font-weight: 700; line-height: 1.15; }
+.card p { font-size: 20px; line-height: 1.3; margin-top: 10px; color: var(--muted); }
+.card .pbtn { flex: none; margin: 20px 6px 0; padding: 12px 30px; }
+.card .row { display: flex; justify-content: center; margin-top: 18px; }
+.card .tile { width: 150px; margin: 0 7px; text-align: center; }
+.card .tile .art { width: 150px; height: 150px; background: #eaf7fc; border: 3px solid var(--navy); border-radius: 18px; padding: 6px; }
+.card .tile .art svg { width: 100%; height: 100%; display: block; }
+.card .tile.btn { cursor: pointer; }
+.card .tile.on .art { background: var(--sky2); box-shadow: 0 0 0 4px var(--pink); }
+.card .tile.locked .art { background: #dfe9f2; border-style: dashed; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 700; color: var(--muted); }
+.card .row.six .tile { width: 124px; margin: 0 5px; }
+.card .row.six .tile .art { width: 124px; height: 124px; }
+.card .tile .lab { font-size: 16px; font-weight: 700; margin-top: 8px; }
+.card input {
+  display: block; width: 100%; margin-top: 18px; padding: 12px 14px; font-family: inherit; font-size: 32px; font-weight: 700; text-align: center;
+  color: var(--text); background: #eaf7fc; border: 3px solid var(--navy); border-radius: 16px;
+  -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none;
+}
+.card .err { color: var(--pink-d); font-size: 16px; font-weight: 700; margin-top: 10px; min-height: 20px; }
+.cer-art { width: 280px; height: 280px; margin: 0 auto; position: relative; }
+.cer-art svg { width: 100%; height: 100%; display: block; }
+.flash { -webkit-animation: flash 0.5s steps(2, end); animation: flash 0.5s steps(2, end); }
+@-webkit-keyframes flash { 0%{background:#fff} 100%{background:rgba(31,58,90,0.6)} }
+@keyframes flash { 0%{background:#fff} 100%{background:rgba(31,58,90,0.6)} }
+.toast { position: fixed; left: 50%; top: 22px; margin-left: -190px; width: 380px; z-index: 700; background: var(--pink); color: var(--navy); border: 3px solid var(--navy); border-radius: 18px; box-shadow: 0 5px 0 var(--navy); padding: 10px 16px; text-align: center; font-size: 20px; font-weight: 700; display: none; }
+.toast.on { display: block; -webkit-animation: rise2 2.6s steps(10, end) forwards; animation: rise2 2.6s steps(10, end) forwards; }
+@-webkit-keyframes rise2 { 0%{opacity:0;-webkit-transform:translateY(-20px)} 12%{opacity:1;-webkit-transform:translateY(0)} 85%{opacity:1} 100%{opacity:0} }
+@keyframes rise2 { 0%{opacity:0;transform:translateY(-20px)} 12%{opacity:1;transform:translateY(0)} 85%{opacity:1} 100%{opacity:0} }
 
 .loading { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--sky); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--muted); z-index: 999; }
 
 @-webkit-keyframes pop { 0%{opacity:0;-webkit-transform:scale(0) rotate(0deg) translate(var(--tx),var(--ty))} 45%{opacity:1;-webkit-transform:scale(1.3) rotate(150deg) translate(var(--tx),var(--ty))} 100%{opacity:0;-webkit-transform:scale(0.4) rotate(310deg) translate(var(--tx),var(--ty))} }
 @keyframes pop { 0%{opacity:0;transform:scale(0) rotate(0deg) translate(var(--tx),var(--ty))} 45%{opacity:1;transform:scale(1.3) rotate(150deg) translate(var(--tx),var(--ty))} 100%{opacity:0;transform:scale(0.4) rotate(310deg) translate(var(--tx),var(--ty))} }
-.spark { position: fixed; pointer-events: none; font-size: 24px; z-index: 500; -webkit-animation: pop 0.75s ease-out forwards; animation: pop 0.75s ease-out forwards; }
+.spark { position: fixed; pointer-events: none; font-size: 24px; z-index: 950; -webkit-animation: pop 0.75s ease-out forwards; animation: pop 0.75s ease-out forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pet, .pet ~ .zzz, .bed .zzz, .heart, .spark { -webkit-animation: none !important; animation: none !important; }
+  .pet, .pet ~ .zzz, .bed .zzz, .heart, .gain, .spark, .toy, .poop, .flash, .toast { -webkit-animation: none !important; animation: none !important; }
 }
 
 /* BLACKOUT */
@@ -233,6 +326,9 @@ html, body {
   <button class="wake-btn" onclick="sleepOff()">Wake</button>
 </div>
 
+<div class="sheet" id="sheet"><div class="card" id="card"></div></div>
+<div class="toast" id="toast"></div>
+
 <div class="loading" id="loading">Loading…</div>
 
 <div class="app" style="opacity:0;transition:opacity 0.3s" id="app">
@@ -241,12 +337,13 @@ html, body {
     <div class="tabs">
       <div class="tab active" id="tab-daily" onclick="switchTab('daily')">☀️ Daily<small id="daily-reset-label">starts again daily</small></div>
       <div class="tab" id="tab-weekly" onclick="switchTab('weekly')">📅 Weekly<small>starts again Friday</small></div>
+      <div class="tab" id="tab-pet" onclick="switchTab('pet')">🐣 Pet<small id="pet-tab-sub">Egg</small></div>
     </div>
     <button class="tool" onclick="sleepOn()" aria-label="Screen off">🌙</button>
     <button class="tool" onclick="window.location.reload(true)" aria-label="Refresh">🔄</button>
   </div>
 
-  <div class="content">
+  <div class="content" id="chores-view">
     <div class="left">
       <div class="chore-grid" id="chore-grid"></div>
       <div class="complete" id="complete">
@@ -261,23 +358,53 @@ html, body {
 
     <div class="device">
       <div class="speech" id="speech">Zzz… wake me with a job!</div>
-      <div class="lcd" onclick="petTap()">
+      <div class="lcd" id="lcd-dev" onclick="petTap('dev')">
         <div class="ground"></div>
         <div class="pet sleep" id="pet"></div>
         <div class="zzz">z z</div>
       </div>
       <div class="dots" id="dots"></div>
       <div class="count" id="count">0 of 6</div>
+      <button class="chip" id="chip" onclick="switchTab('pet')">Egg</button>
+    </div>
+  </div>
+
+  <div class="petview" id="pet-view" style="display:none">
+    <div class="pv-left">
+      <div class="speech" id="pv-speech"></div>
+      <div class="room" id="room">
+        <div class="room-art" id="room-art"></div>
+        <div id="poops"></div>
+        <div class="pet rpet sleep" id="rpet" onclick="petTap('room')"></div>
+      </div>
+    </div>
+    <div class="pv-right">
+      <div class="pcard">
+        <div class="pname" id="pv-name" onclick="openName()">My egg</div>
+        <div class="pstage" id="pv-stage">Egg</div>
+        <div class="pips" id="pv-pips"></div>
+        <div class="pmeta" id="pv-meta"></div>
+      </div>
+      <div class="pbtns">
+        <button class="pbtn" id="b-snack" onclick="doSnack()">🍎 Snack</button>
+        <button class="pbtn" id="b-play" onclick="doPlay()">⚽ Play</button>
+      </div>
+      <div class="pbtns">
+        <button class="pbtn" onclick="openBook()">📖 Forms</button>
+        <button class="pbtn" id="b-wear" onclick="openWardrobe()">🎀 Dress</button>
+      </div>
+      <div class="eggpick" id="pv-eggs"></div>
+      <div class="streak" id="pv-streak"></div>
     </div>
   </div>
 </div>
 
+<script src="/static/pet-art.js?v={{ ts }}"></script>
 <script>
 // iOS Safari: 100vh is taller than the visible screen, so the bottom gets cut off. Size to what is really visible.
-function fitApp(){document.getElementById('app').style.height=window.innerHeight+'px';}
-fitApp();window.addEventListener('resize',fitApp);window.addEventListener('orientationchange',fitApp);
+function fitApp(){document.getElementById('app').style.height=window.innerHeight+'px';layoutRoom();}
 var CONFIG_URL = window.CHORE_CONFIG_URL || '/api/config';
-var config = null, activeTab = 'daily';
+var config = null, activeTab = 'daily', onPet = false;
 
 function ls(k,fb){try{var v=localStorage.getItem(k);return v!==null?JSON.parse(v):fb;}catch(e){return fb;}}
 function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -298,63 +425,117 @@ function saveDone(type,done){ss(type==='daily'?'au_d_done':'au_w_done',done);}
 var dDone=getDone('daily'),wDone=getDone('weekly');
 function getDoneArr(){return activeTab==='daily'?dDone:wDone;}
 function total(){return config?config[activeTab].chores.length:6;}
+function validCount(arr,n){return arr.filter(function(i){return i<n;}).length;}
 
-/* ── Pixel pal ───────────────────────────────────────────
-   16x16 art, one string per row. o outline, b body, s shade, w shine, p/d pink.
-   An original little creature: round, light blue, cat-ish ears, a pink bow. */
-var BODY=[
-"..oo........oo..",
-".obbo......obbo.",
-".obbbooooooobbo.",
-"obbbbbbbbbbbbbbo",
-"obwwbbbbbbbbbbbo",
-"obwbbbbbbbbbbbbo",
-"obbbbbbbbbbbbbbo",
-"obbbbbbbbbbbbbbo",
-"obbbbbbbbbbbbbbo",
-"obbbbbbbbbbbbbbo",
-".obbbbbbbbbbbbo.",
-".obssssssssssbo.",
-"..oobbbbbbbboo..",
-"..obbo....obbo..",
-"..oooo....oooo..",
-"................"];
-var COLORS={o:'#2b4c7e',b:'#9fd6f5',s:'#7fbfe6',w:'#ffffff',p:'#ff8fb1',d:'#e0608a'};
-// face pixels: [row, col, colour]
-var BOW=[[2,10,'p'],[2,11,'p'],[2,13,'p'],[2,14,'p'],[3,10,'p'],[3,11,'p'],[3,12,'d'],[3,13,'p'],[3,14,'p'],[4,10,'p'],[4,11,'p'],[4,13,'p'],[4,14,'p']];
-var CHEEKS=[[8,2,'p'],[8,3,'p'],[8,12,'p'],[8,13,'p']];
-function eyesOpen(){return [[5,4,'o'],[5,5,'o'],[6,4,'o'],[6,5,'o'],[5,10,'o'],[5,11,'o'],[6,10,'o'],[6,11,'o'],[5,4,'w']];}
-var EYES_SHUT=[[6,4,'o'],[6,5,'o'],[6,10,'o'],[6,11,'o']];
-var EYES_HAPPY=[[5,5,'o'],[6,4,'o'],[6,6,'o'],[5,11,'o'],[6,10,'o'],[6,12,'o']];
-var MOUTH_SMILE=[[8,6,'o'],[9,7,'o'],[9,8,'o'],[8,9,'o']];
-var MOUTH_OPEN=[[8,6,'o'],[8,7,'o'],[8,8,'o'],[8,9,'o'],[9,7,'o'],[9,8,'o']];
-var MOUTH_SLEEP=[[9,7,'o'],[9,8,'o']];
-var FACES={sleep:[EYES_SHUT,MOUTH_SLEEP],idle:[null,MOUTH_SMILE],happy:[EYES_HAPPY,MOUTH_OPEN],dance:[EYES_HAPPY,MOUTH_OPEN]};
-var blink=false;
+/* ── The pet lives on the server. The page only reports counts and shows what comes back. ── */
+var pet=null, petSeq=0, petApplied=0, presentDue='', ceremonyDue=false, giftShown=false, nameLater=false, reported=false;
+var forced={state:'',until:0};
+var STAGE_LABEL={egg:'Egg',baby:'Baby',kid:'Kid',teen:'Teen',adult:'Grown-up'};
 
-function petSvg(state){
-  var px={};
-  BODY.forEach(function(row,r){for(var c=0;c<row.length;c++){if(row[c]!=='.')px[r+','+c]=COLORS[row[c]];}});
-  var f=FACES[state];
-  var eyes=f[0]||(blink?EYES_SHUT:eyesOpen());
-  [BOW,CHEEKS,eyes,f[1]].forEach(function(layer){layer.forEach(function(p){px[p[0]+','+p[1]]=COLORS[p[2]];});});
-  var out='<svg viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">';
-  for(var k in px){var rc=k.split(',');out+='<rect x="'+rc[1]+'" y="'+rc[0]+'" width="1" height="1" fill="'+px[k]+'"/>';}
-  return out+'</svg>';
+function petStage(){return pet?pet.stage:'egg';}
+function petReq(method,url,body,cb){
+  var seq=++petSeq;
+  var opts={method:method,headers:{'Content-Type':'application/json'}};
+  if(body)opts.body=JSON.stringify(body);
+  var u=method==='GET'?url+(url.indexOf('?')<0?'?':'&')+'t='+Date.now():url;
+  fetch(u,opts).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});}).then(function(res){
+    if(res.ok){
+      if(seq>petApplied){petApplied=seq;applyPet(res.j);}
+      if(cb)cb(res.j);
+    } else if(cb){cb(null,res.j);}
+  },function(){if(cb)cb(null);});
+}
+// Re-key stale ticks first: a kiosk left on overnight must not report yesterday's ticks as today's.
+function keys(){
+  dDone=getDone('daily');wDone=getDone('weekly');
+  return {day:ls('au_d_ts',todayKey()),week:ls('au_w_ts',thisWeekKey())};
+}
+function reportProgress(){
+  if(!config)return;
+  var k=keys();
+  petReq('POST','/api/pet/progress',{day:k.day,daily_n:validCount(dDone,config.daily.chores.length),week:k.week,weekly_n:validCount(wDone,config.weekly.chores.length)},function(j){
+    if(j&&j.gained>0&&!onPet)floatText('lcd-dev','+'+j.gained+' XP',200);
+  });
+}
+function loadPet(){
+  var k=keys();
+  petReq('GET','/api/pet?day='+encodeURIComponent(k.day),null,function(j){
+    if(j&&!reported){reported=true;reportProgress();}
+  });
+}
+function markSeen(){ss('cb_seen',{si:pet.stage_index,lv:pet.level});}
+function applyPet(s){
+  pet=s;
+  var seen=ls('cb_seen',null);
+  if(!seen){markSeen();}
+  else if(s.stage_index>seen.si||(s.stage_index===seen.si&&s.level>seen.lv)){ceremonyDue=true;}
+  var had=ls('cb_gifts',null);
+  if(had===null){ss('cb_gifts',s.unlocked.length);}
+  else if(s.unlocked.length>had){presentDue=PRESENT_LABEL[s.unlocked[s.unlocked.length-1]]||'a present';ss('cb_gifts',s.unlocked.length);}
+  refreshPetUI();
+  afterSheet();
 }
 
-/* ── Sleep screen: the pal tucked in bed, all colours dimmed. 32x21 grid, rects are [x,y,w,h,colour]. */
-var NIGHT={o:'#16202f',b:'#4a6f8c',s:'#3b5a75',w:'#4a6f8c',p:'#8a4a62',d:'#6e3a4e'};
+/* ── Sprites ── */
+var blink=false;
+function eggCrack(){return pet&&pet.stage==='egg'?(pet.frac>=0.75?2:pet.frac>=0.4?1:0):0;}
+function petSvg(mood){return PetArt.svg(petStage(),mood,pet?pet.egg_color:'sky',{blink:blink,worn:pet?pet.worn:'',crack:eggCrack()});}
+
+var views={
+  dev:{id:'pet',base:'pet',box:'lcd-dev',heartBottom:90,state:'',cls:'',timer:null},
+  room:{id:'rpet',base:'pet rpet',box:'room',heartBottom:300,state:'',cls:'',timer:null}
+};
+function eggClass(state){return state==='sleep'?'esleep':state==='idle'?'wobS':state==='happy'?'wobM':'wobF';}
+function showPet(name,state){
+  var v=views[name],el=document.getElementById(v.id);
+  var cls=petStage()==='egg'?eggClass(state):state;
+  if(v.state!==state||v.cls!==cls){
+    v.state=state;v.cls=cls;
+    el.className=v.base+' '+cls;
+    clearInterval(v.timer);v.timer=null;
+    if(state==='dance'){floatHeart(name);v.timer=setInterval(function(){floatHeart(name);},700);}
+  }
+  el.innerHTML=petSvg(state);
+  if(name==='room')layoutRoom();
+}
+var HEART='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="#ff8fb1" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>';
+function floatHeart(name){
+  var v=views[name],box=document.getElementById(v.box),h=document.createElement('div');
+  h.className='heart';h.innerHTML=HEART;
+  h.style.left=Math.round(box.clientWidth/2-14+(Math.random()-0.5)*110)+'px';
+  h.style.bottom=(name==='room'?Math.round(box.clientHeight*0.5):v.heartBottom)+'px';
+  box.appendChild(h);
+  setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h);},1500);
+}
+function floatText(boxId,text,bottom){
+  var box=document.getElementById(boxId),t=document.createElement('div');
+  t.className='gain';t.textContent=text;t.style.bottom=bottom+'px';
+  box.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},1500);
+}
+function petTap(name){
+  var v=views[name],el=document.getElementById(v.id);
+  if(v.state==='sleep')return;
+  var keep=el.className;
+  el.className=v.base+' cheer';floatHeart(name);
+  setTimeout(function(){el.className=keep;},800);
+}
+setInterval(function(){
+  if(petStage()==='egg')return;
+  ['dev','room'].forEach(function(n){
+    var s=views[n].state;
+    if(s==='idle'||s==='happy'){blink=true;showPet(n,s);setTimeout(function(){blink=false;showPet(n,s);},160);}
+  });
+},3600);
+
+/* ── Sleep screen: the pet tucked in bed, all colours dimmed. 32x21 grid, rects are [x,y,w,h,colour]. ── */
 var BED_BACK=[[3,0,26,13,'#1d1829'],[4,1,24,12,'#2a2336'],[5,9,22,5,'#16202f'],[6,10,20,3,'#3a4f70']];
 var BED_FRONT=[[2,12,28,7,'#16202f'],[3,13,26,5,'#3d3870'],[3,13,26,1,'#4b4584'],[3,16,26,1,'#4b4584'],[2,19,28,2,'#2a2336'],[3,19,2,2,'#1d1829'],[27,19,2,2,'#1d1829']];
 function bedSvg(){
   var out='<svg viewBox="0 0 32 21" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">';
   function rect(r){out+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" fill="'+r[4]+'"/>';}
   BED_BACK.forEach(rect);
-  var px={};
-  for(var r=0;r<10;r++){for(var c=0;c<16;c++){if(BODY[r][c]!=='.')px[r+','+c]=NIGHT[BODY[r][c]];}}
-  [BOW,CHEEKS,EYES_SHUT,MOUTH_SLEEP].forEach(function(layer){layer.forEach(function(p){px[p[0]+','+p[1]]=NIGHT[p[2]];});});
-  for(var k in px){var rc=k.split(',');out+='<rect x="'+(+rc[1]+8)+'" y="'+(+rc[0]+2)+'" width="1" height="1" fill="'+px[k]+'"/>';}
+  PetArt.nightRects(petStage(),pet?pet.egg_color:'sky',pet?pet.worn:'',8,2).forEach(function(p){rect([p[0],p[1],1,1,p[2]]);});
   BED_FRONT.forEach(rect);
   return out+'</svg>';
 }
@@ -363,6 +544,7 @@ function tickClock(){
   var d=new Date(),h=d.getHours(),m=d.getMinutes();
   document.getElementById('clock').innerHTML=((h%12)||12)+':'+(m<10?'0':'')+m+'<small>'+(h<12?'am':'pm')+'</small>';
 }
+function blackoutOn(){return document.getElementById('blackout').classList.contains('active');}
 function sleepOn(){
   document.getElementById('bed-art').innerHTML=bedSvg();
   tickClock();clearInterval(clockTimer);clockTimer=setInterval(tickClock,5000);
@@ -371,54 +553,275 @@ function sleepOn(){
 function sleepOff(){
   clearInterval(clockTimer);
   document.getElementById('blackout').classList.remove('active');
+  loadPet();
 }
 
-var HEART='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="#ff8fb1" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#2b4c7e" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h1v2H0zM6 1h1v2H6zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3zM3 1h1v1H3z" opacity="0"/></svg>';
-function floatHeart(){
-  var lcd=document.querySelector('.lcd'),h=document.createElement('div');
-  h.className='heart';h.innerHTML=HEART;
-  h.style.left=(50+Math.round((Math.random()-0.5)*90))+'px';
-  lcd.appendChild(h);
-  setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h);},1500);
-}
-
-var petState='',danceTimer=null;
-function setPet(state){
-  var el=document.getElementById('pet');
-  if(petState!==state){
-    petState=state;
-    el.className='pet '+state;
-    clearInterval(danceTimer);danceTimer=null;
-    if(state==='dance'){floatHeart();danceTimer=setInterval(floatHeart,700);}
-  }
-  el.innerHTML=petSvg(state);
-}
+/* ── Chart handheld ── */
 function stateFor(n,N){return n===0?'sleep':n>=N?'dance':n*2>=N?'happy':'idle';}
 function speechFor(n,N){
+  if(petStage()==='egg'){
+    if(n===0)return 'Do jobs to hatch me!';
+    if(n>=N)return 'I might hatch soon!';
+    return 'Something is happening in here!';
+  }
   if(n===0)return 'Zzz… wake me with a job!';
   if(n>=N)return 'We did it!!';
   if(n===N-1)return 'Just one more!';
   return ['Yay! I woke up!','Keep going!','Halfway there!','Nearly there!'][Math.min(n-1,3)];
 }
-function petTap(){
-  var el=document.getElementById('pet');
-  if(petState==='sleep'){return;}
-  var keep=el.className;
-  el.className='pet cheer';floatHeart();
-  setTimeout(function(){el.className=keep;},800);
+function chipText(){
+  if(!pet)return 'Egg';
+  if(pet.stage==='egg')return 'Egg: '+pet.xp_to_next+' XP to hatch';
+  if(pet.maxed)return STAGE_LABEL[pet.stage]+', fully grown';
+  return STAGE_LABEL[pet.stage]+', level '+pet.level;
 }
-setInterval(function(){if(petState==='idle'||petState==='happy'){blink=true;setPet(petState);setTimeout(function(){blink=false;setPet(petState);},160);}},3600);
-
 function updatePet(n){
   var N=total();
-  setPet(stateFor(n,N));
+  showPet('dev',stateFor(n,N));
   document.getElementById('speech').textContent=speechFor(n,N);
   document.getElementById('count').textContent=n+' of '+N;
   var dots='';for(var i=0;i<N;i++){dots+='<div class="dot'+(i<n?' on':'')+'"></div>';}
   document.getElementById('dots').innerHTML=dots;
+  document.getElementById('chip').textContent=chipText();
 }
 
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+/* ── Pet tab: room, care, level bar ── */
+var roomKey='',poopKey=-1;
+function unitPos(x,y){ // a point on the 64x48 room grid, as pixels from the room's left and bottom
+  var box=document.getElementById('room'),w=box.clientWidth,h=box.clientHeight,s=Math.max(w/64,h/48);
+  return {left:(w-64*s)/2+x*s,bottom:(48-y)*s,s:s};
+}
+function layoutRoom(){
+  if(!onPet)return;
+  var el=document.getElementById('rpet'),p=unitPos(32,42);
+  el.style.left=Math.round(p.left-130)+'px';el.style.bottom=Math.round(p.bottom)+'px';
+  var ps=document.getElementById('poops').children,xs=[48,53,58];
+  for(var i=0;i<ps.length;i++){var q=unitPos(xs[i],45);ps[i].style.left=Math.round(q.left)+'px';ps[i].style.bottom=Math.round(q.bottom)+'px';}
+}
+function dayCount(){return config?validCount(dDone,config.daily.chores.length):0;}
+function roomMood(){
+  if(forced.state&&Date.now()<forced.until)return forced.state;
+  var n=dayCount(),N=config?config.daily.chores.length:6;
+  if(petStage()==='egg')return pet&&pet.xp>0||n>0?'idle':'sleep';
+  return n>=N?'dance':n*2>=N?'happy':'idle';
+}
+function mood(state,ms){forced={state:state,until:Date.now()+ms};refreshPetUI();setTimeout(refreshPetUI,ms+50);}
+function pipsHtml(){
+  var on=pet.maxed?10:Math.min(9,Math.ceil(pet.frac*10-0.0001)),h='';
+  for(var i=0;i<10;i++){h+='<div class="pip'+(i<on?' on':'')+'"></div>';}
+  return h;
+}
+function pvSpeech(){
+  if(!pet)return 'Hi!';
+  if(pet.stage==='egg')return pet.xp>0?'Something is happening in here!':'Do jobs to hatch me!';
+  if(pet.poops>0)return 'Oops! Can you clean up?';
+  if(!pet.fed)return 'Snack time?';
+  if(!pet.played)return 'Play with me?';
+  return pet.maxed?'I am all grown up!':'Best day ever!';
+}
+function renderPetTab(){
+  var egg=petStage()==='egg';
+  var art=PetArt.roomSvg(pet?pet.unlocked:[]),key=art.length+':'+(pet?pet.unlocked.join(','):'');
+  if(key!==roomKey){roomKey=key;document.getElementById('room-art').innerHTML=art;}
+  showPet('room',roomMood());
+  document.getElementById('pv-speech').textContent=pvSpeech();
+  if(!pet){return;}
+  document.getElementById('pv-name').textContent=pet.name||(egg?'My egg':'My pet');
+  document.getElementById('pv-stage').textContent=egg?'Egg':(pet.maxed?STAGE_LABEL[pet.stage]+', fully grown':STAGE_LABEL[pet.stage]+', level '+pet.level+' of '+pet.levels);
+  document.getElementById('pv-pips').innerHTML=pipsHtml();
+  var meta;
+  if(egg)meta=pet.xp_to_next+' XP until I hatch';
+  else if(pet.maxed)meta='Fully grown!';
+  else meta=pet.xp_to_next+' XP to '+(pet.level>=pet.levels?'grow up':'level '+(pet.level+1));
+  document.getElementById('pv-meta').textContent=meta;
+  var sn=document.getElementById('b-snack'),pl=document.getElementById('b-play');
+  sn.className='pbtn'+(egg||pet.fed?' off':'');sn.textContent=pet.fed?'🍎 Fed':'🍎 Snack';
+  pl.className='pbtn'+(egg||pet.played?' off':'');pl.textContent=pet.played?'⚽ Played':'⚽ Play';
+  document.getElementById('b-wear').className='pbtn'+(egg?' off':'');
+  document.getElementById('pv-streak').textContent=pet.best_streak>0?'Best streak: '+pet.best_streak+(pet.best_streak===1?' day':' days'):'';
+  var eg=document.getElementById('pv-eggs');
+  if(egg){
+    var h='';PetArt.COLORS.forEach(function(c){h+='<button class="'+(pet.egg_color===c?'on':'')+'" onclick="pickEgg(\''+c+'\')" aria-label="'+c+' egg">'+PetArt.svg('egg','idle',c,{})+'</button>';});
+    eg.innerHTML=h;eg.style.display='';
+  } else {eg.style.display='none';}
+  renderPoops();
+  layoutRoom();
+}
+function renderPoops(){
+  var n=pet?pet.poops:0,box=document.getElementById('poops');
+  if(n===poopKey&&box.children.length===n)return;
+  poopKey=n;var h='';
+  for(var i=0;i<n;i++){h+='<div class="poop" onclick="cleanPoop(this)">'+PetArt.poopSvg()+'</div>';}
+  box.innerHTML=h;
+}
+function cleanPoop(el){
+  if(el.className.indexOf('gone')!==-1)return;
+  el.className='poop gone';
+  var k=keys();
+  petReq('POST','/api/pet/care',{action:'clean',day:k.day},function(j){
+    if(j)floatText('room',j.gained>0?'+'+j.gained+' XP':'Clean!',280);
+  });
+}
+function toy(cls,svg,x,y,dx){
+  var box=document.getElementById('room'),p=unitPos(x,y),t=document.createElement('div');
+  t.className='toy '+cls;t.innerHTML=svg;t.style.left=Math.round(p.left)+'px';t.style.bottom=Math.round(p.bottom)+'px';
+  if(dx)t.style.setProperty('--dx',Math.round(dx*p.s)+'px');
+  box.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},cls==='drop'?1300:2100);
+}
+function doSnack(){
+  if(!pet||pet.stage==='egg'||pet.fed)return;
+  var k=keys();
+  petReq('POST','/api/pet/care',{action:'feed',day:k.day},function(j){
+    if(!j)return;
+    toy('drop',PetArt.snackSvg(),9,42);mood('happy',2200);
+    if(j.gained)floatText('room','+'+j.gained+' XP',280);
+  });
+}
+function doPlay(){
+  if(!pet||pet.stage==='egg'||pet.played)return;
+  var k=keys();
+  petReq('POST','/api/pet/care',{action:'play',day:k.day},function(j){
+    if(!j)return;
+    toy('roll',PetArt.ballSvg(),16,45,30);mood('dance',2200);
+    if(j.gained)floatText('room','+'+j.gained+' XP',280);
+  });
+}
+
+/* ── Sheets ── */
+function sheetOpen(){return document.getElementById('sheet').classList.contains('on');}
+function openSheet(html,flash){
+  document.getElementById('card').innerHTML=html;
+  var s=document.getElementById('sheet');
+  s.className='sheet on'+(flash?' flash':'');
+}
+function closeSheet(){
+  document.getElementById('sheet').className='sheet';
+  document.getElementById('card').innerHTML='';
+  setTimeout(afterSheet,60);
+}
+function afterSheet(){
+  if(sheetOpen()||blackoutOn()||!pet)return;
+  if(ceremonyDue)return runCeremony();
+  if(presentDue){var p=presentDue;presentDue='';toast('New present: '+p+'! Find it under Dress.');}
+  if(pet.gift_available&&!giftShown)return openGift();
+  if(pet.stage==='egg'&&pet.xp===0&&!ls('cb_egg_picked',false))return openEggPicker();
+  if(pet.stage_index>=1&&!pet.name&&!nameLater)return openName();
+}
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast';void t.offsetWidth;t.className='toast on';
+}
+
+function pickEgg(color){
+  petReq('POST','/api/pet/setup',{egg_color:color},function(j){
+    ss('cb_egg_picked',true);
+    if(sheetOpen())closeSheet();
+  });
+}
+function openEggPicker(){
+  var h='<h2>Pick an egg!</h2><p>Which colour do you like?</p><div class="row six">';
+  PetArt.COLORS.forEach(function(c){h+='<div class="tile btn" onclick="pickEgg(\''+c+'\')"><div class="art">'+PetArt.svg('egg','idle',c,{})+'</div></div>';});
+  openSheet(h+'</div>');
+}
+function openName(){
+  if(!pet)return;
+  openSheet('<h2>'+(pet.name?'New name':'Give me a name!')+'</h2><input id="name-in" maxlength="12" autocomplete="off" autocorrect="off" value="'+esc(pet.name||'')+'"><div class="err" id="name-err"></div><div class="pbtns" style="justify-content:center"><button class="pbtn" onclick="saveName()">Save</button><button class="pbtn" onclick="nameLater=true;closeSheet()">Later</button></div>');
+}
+function saveName(){
+  var v=document.getElementById('name-in').value.replace(/^\s+|\s+$/g,'');
+  if(!v){document.getElementById('name-err').textContent='Type a name first.';return;}
+  petReq('POST','/api/pet/setup',{name:v},function(j,err){
+    if(j)closeSheet();else document.getElementById('name-err').textContent='That name did not work. Try a shorter one.';
+  });
+}
+function openGift(){
+  giftShown=true;
+  openSheet('<div class="big-emoji">🎁</div><h2>I missed you!</h2><p>I saved something for you.</p><button class="pbtn" onclick="claimGift()">Open it</button>');
+}
+function claimGift(){
+  petReq('POST','/api/pet/claim',null,function(j){
+    if(!j){closeSheet();return;}
+    document.getElementById('card').innerHTML='<div class="big-emoji">✨</div><h2>+'+j.gained+' XP!</h2><p>Thanks for coming back.</p><button class="pbtn" onclick="closeSheet()">Yay</button>';
+  });
+}
+function openBook(){
+  if(!pet)return;
+  var h='<h2>My forms</h2><p>Keep doing jobs to find the next one.</p><div class="row">';
+  PetArt.STAGE_NAMES.forEach(function(n,i){
+    var lab=STAGE_LABEL[n];
+    if(i<=pet.stage_index)h+='<div class="tile'+(i===pet.stage_index?' on':'')+'"><div class="art">'+PetArt.svg(n,'idle',pet.egg_color,{crack:0})+'</div><div class="lab">'+lab+'</div></div>';
+    else if(i===pet.stage_index+1)h+='<div class="tile"><div class="art">'+PetArt.svg(n,'idle',pet.egg_color,{silhouette:true})+'</div><div class="lab">Next</div></div>';
+    else h+='<div class="tile locked"><div class="art">?</div><div class="lab"> </div></div>';
+  });
+  openSheet(h+'</div><button class="pbtn" onclick="closeSheet()">Close</button>');
+}
+var PRESENT_LABEL={hat:'a hat',crown:'a crown',glasses:'glasses',scarf:'a scarf',plant:'a plant',rug:'a rug',lamp:'a lamp',poster:'a poster'};
+var ACC=[['hat','Hat'],['crown','Crown'],['glasses','Glasses'],['scarf','Scarf']];
+var DECOR=[['plant','Plant'],['rug','Rug'],['lamp','Lamp'],['poster','Poster']];
+function openWardrobe(){
+  if(!pet||pet.stage==='egg')return;
+  var h='<h2>Dress up</h2><p>Tap one to wear it. Tap again to take it off.</p><div class="row">';
+  ACC.forEach(function(a){
+    var has=pet.unlocked.indexOf(a[0])!==-1;
+    if(has)h+='<div class="tile btn'+(pet.worn===a[0]?' on':'')+'" onclick="wear(\''+a[0]+'\')"><div class="art">'+PetArt.svg(pet.stage,'idle',pet.egg_color,{worn:a[0]})+'</div><div class="lab">'+a[1]+'</div></div>';
+    else h+='<div class="tile locked"><div class="art">?</div><div class="lab">Locked</div></div>';
+  });
+  h+='</div><p>Room: ';
+  var got=[];DECOR.forEach(function(d){if(pet.unlocked.indexOf(d[0])!==-1)got.push(d[1]);});
+  h+=(got.length?got.join(', '):'nothing yet')+'. Finish every weekly job to unlock something new.</p>';
+  openSheet(h+'<button class="pbtn" onclick="closeSheet()">Close</button>');
+}
+function wear(item){
+  var next=pet.worn===item?'':item;
+  petReq('POST','/api/pet/wear',{item:next},function(j){if(j)openWardrobe();});
+}
+
+/* ── Level up and evolution ── */
+function reducedMotion(){return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function runCeremony(){
+  var seen=ls('cb_seen',null);
+  ceremonyDue=false;
+  var from=seen?seen.si:0,evolved=pet.stage_index>from;
+  markSeen();
+  if(!evolved){
+    toast('Level up! '+STAGE_LABEL[pet.stage]+' level '+pet.level);
+    mood('dance',2500);
+    return;
+  }
+  var to=pet.stage,col=pet.egg_color,fromName=PetArt.STAGE_NAMES[from];
+  var title=to==='baby'?'It hatched!':to==='adult'?'All grown up!':'Now a '+STAGE_LABEL[to].toLowerCase()+'!';
+  var sub=to==='baby'?'Say hello to your baby.':to==='adult'?'You made it to the final form.':'Keep going to grow even more.';
+  openSheet('<div class="cer-art" id="cer-art"></div><h2 id="cer-title" style="visibility:hidden">'+title+'</h2><p id="cer-sub" style="visibility:hidden">'+sub+'</p><div id="cer-btn" style="visibility:hidden"><button class="pbtn" onclick="closeSheet()">Yay!</button></div>',true);
+  var art=document.getElementById('cer-art');
+  function frame(stage,crack,sil){art.innerHTML=PetArt.svg(stage,'happy',col,{crack:crack,silhouette:sil});}
+  function done(){
+    art.className='cer-art pet dance';art.style.position='relative';
+    frame(to,0,false);
+    document.getElementById('cer-title').style.visibility='visible';
+    document.getElementById('cer-sub').style.visibility='visible';
+    document.getElementById('cer-btn').style.visibility='visible';
+    for(var i=0;i<4;i++){(function(i){setTimeout(function(){spawnSparks(art);},i*250);})(i);}
+  }
+  var steps=from===0
+    ? [[0,0],[0,1],[0,1],[0,2],[0,2],[0,2]].map(function(f){return function(){frame('egg',f[1],false);};})
+    : [0,1,0,1,0,1,0,1].map(function(w){return function(){frame(w?to:fromName,0,false);};});
+  var delays=from===0?[500,500,400,400,300,300]:[500,420,380,340,300,260,220,200];
+  if(reducedMotion()){done();return;}
+  var t=0;
+  steps.forEach(function(fn,i){t+=delays[i];setTimeout(fn,t);});
+  setTimeout(done,t+500);
+  steps[0]();
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function refreshPetUI(){
+  document.getElementById('pet-tab-sub').textContent=pet?(pet.stage==='egg'?'Egg':STAGE_LABEL[pet.stage]+(pet.maxed?'':', lvl '+pet.level)):'Egg';
+  if(!config)return;
+  if(onPet)renderPetTab();
+  updatePet(getDoneArr().length);
+}
 
 function render(){
   if(!config)return;
@@ -432,8 +835,11 @@ function render(){
   document.getElementById('total-n').textContent=N;
   document.getElementById('reward-won').textContent=tab.reward;
   document.getElementById('congrats-name').textContent=name?'You did it, '+name+'!':'You did it!';
-  document.getElementById('tab-daily').className='tab'+(activeTab==='daily'?' active':'');
-  document.getElementById('tab-weekly').className='tab'+(activeTab==='weekly'?' active':'');
+  document.getElementById('tab-daily').className='tab'+(!onPet&&activeTab==='daily'?' active':'');
+  document.getElementById('tab-weekly').className='tab'+(!onPet&&activeTab==='weekly'?' active':'');
+  document.getElementById('tab-pet').className='tab'+(onPet?' active':'');
+  document.getElementById('chores-view').style.display=onPet?'none':'';
+  document.getElementById('pet-view').style.display=onPet?'':'none';
   var grid=document.getElementById('chore-grid');
   var banner=document.getElementById('complete');
   grid.style.display=all?'none':'';
@@ -451,9 +857,14 @@ function render(){
     });
   }
   updatePet(done.length);
+  if(onPet)renderPetTab();
 }
 
-function switchTab(tab){activeTab=tab;render();}
+function switchTab(tab){
+  if(tab==='pet'){onPet=true;}else{onPet=false;activeTab=tab;}
+  render();
+  if(onPet){layoutRoom();loadPet();}
+}
 
 function toggleChore(i,card){
   var done=getDoneArr(),N=total();
@@ -474,6 +885,7 @@ function toggleChore(i,card){
     if(done.length<N){var el=document.getElementById('pet');var keep=el.className;el.className='pet cheer';setTimeout(function(){el.className=keep;},800);}
     if(done.length>=N){setTimeout(render,700);}
   }
+  reportProgress();
 }
 
 var SPARKS=['✨','⭐','🌟','💫','🎉'];
@@ -504,8 +916,12 @@ function loadConfig(){
     document.getElementById('loading').style.display='none';
     document.getElementById('app').style.opacity='1';
     render();
+    loadPet();
   });
 }
+fitApp();window.addEventListener('resize',fitApp);window.addEventListener('orientationchange',fitApp);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&config){reported=false;loadPet();}});
+setInterval(function(){if(onPet&&!document.hidden&&!sheetOpen())loadPet();},60000); // poop and new day show up without a refresh
 loadConfig();
 </script>
 </body>

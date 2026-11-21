@@ -143,6 +143,21 @@ main { max-width: 780px; margin: 0 auto; padding: 26px 16px 56px; display: flex;
     </div>
   </div>
 
+  <!-- PET -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Pet</h2>
+      <span class="badge" id="pet-status">loading</span>
+    </div>
+    <div class="card-body">
+      <div class="field-row">
+        <label class="field-label" for="bonus-xp">Give bonus XP for extra effort (1 to 500)</label>
+        <input class="field-input" id="bonus-xp" type="number" min="1" max="500" inputmode="numeric" placeholder="e.g. 50">
+      </div>
+      <div><button class="save-all-btn" onclick="giveBonus()">Give bonus XP</button></div>
+    </div>
+  </div>
+
 </main>
 
 <script>
@@ -221,13 +236,38 @@ async function saveAll() {
   showToast();
 }
 
-function showToast() {
+function showToast(msg) {
   const t = document.getElementById('toast');
+  t.textContent = msg || 'Saved';
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
+const STAGE = {egg: 'Egg', baby: 'Baby', kid: 'Kid', teen: 'Teen', adult: 'Grown-up'};
+async function loadPet() {
+  try {
+    const p = await (await fetch('/api/pet?t=' + Date.now())).json();
+    document.getElementById('pet-status').textContent = p.stage
+      ? (p.name || 'Unnamed') + ': ' + STAGE[p.stage] + (p.stage === 'egg' ? '' : ', level ' + p.level) + ', ' + p.xp + ' XP'
+      : 'unavailable';
+  } catch (e) { document.getElementById('pet-status').textContent = 'unavailable'; }
+}
+async function giveBonus() {
+  const xp = parseInt(document.getElementById('bonus-xp').value, 10);
+  if (!(xp >= 1 && xp <= 500)) { showToast('Enter a number from 1 to 500'); return; }
+  const res = await fetch('/api/pet/bonus', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ xp }),
+  });
+  if (!res.ok) { showToast('Could not give XP'); return; }
+  document.getElementById('bonus-xp').value = '';
+  showToast('Gave ' + xp + ' XP');
+  loadPet();
+}
+
 loadConfig();
+loadPet();
 </script>
 </body>
 </html>

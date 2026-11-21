@@ -1,7 +1,7 @@
 FROM python:3.11-slim
 WORKDIR /app
 RUN pip install flask --no-cache-dir
-COPY app.py .
+COPY app.py pet.py ./
 COPY templates/ templates/
 COPY static/ static/
 VOLUME ["/data"]
