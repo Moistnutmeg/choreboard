@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/static/choreboard_icon.png">
+  <link rel="manifest" href="/chat.webmanifest">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#dff1fb">
+<title>Messages</title>
+<style>
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('/static/fonts/JetBrainsMono-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-style: normal; font-display: swap; src: url('/static/fonts/JetBrainsMono-Bold.ttf') format('truetype'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --sky: #dff1fb; --sky2: #bfe2f5; --shell: #8fcdf0; --navy: #2b4c7e; --text: #1f3a5a; --muted: #46688f; --pink: #ff8fb1; --pink-d: #c2416f; }
+html, body { height: 100%; background: var(--sky); color: var(--text); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+.app { display: flex; flex-direction: column; height: 100%; max-width: 900px; margin: 0 auto; padding: 18px 22px 22px; }
+h1 { font-size: 30px; font-weight: 700; margin-bottom: 14px; flex-shrink: 0; }
+.log { flex: 1; min-height: 0; overflow-y: auto; background: #eaf7fc; border: 3px solid var(--navy); border-radius: 18px; padding: 14px 16px; }
+.log .none { color: var(--muted); font-size: 20px; text-align: center; margin-top: 80px; }
+.bub { display: table; max-width: 78%; margin: 0 0 10px; padding: 8px 14px; border: 3px solid var(--navy); border-radius: 16px; font-size: 22px; line-height: 1.25; word-wrap: break-word; }
+.bub small { display: block; font-size: 13px; color: var(--muted); }
+.bub.me { margin-left: auto; background: var(--shell); }
+.bub.them { background: #fff; }
+.presets { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 12px; flex-shrink: 0; }
+.btn { background: var(--shell); border: 3px solid var(--navy); border-radius: 18px; box-shadow: 0 5px 0 var(--navy); padding: 9px 16px; color: var(--text); font-size: 18px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--navy); }
+.presets .btn { margin: 6px 5px 0; }
+.send { display: flex; margin-top: 14px; flex-shrink: 0; }
+.send input { flex: 1; min-width: 0; padding: 11px 14px; font-family: inherit; font-size: 24px; color: var(--text); background: #fff; border: 3px solid var(--navy); border-radius: 16px; }
+.send input:focus { outline: none; border-color: var(--pink-d); }
+.send .btn { margin: 0 0 5px 12px; padding: 9px 26px; font-size: 22px; }
+.err { color: var(--pink-d); font-size: 16px; font-weight: 700; margin-top: 8px; min-height: 22px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1 id="title">Messages</h1>
+  <div class="log" id="log"></div>
+  <div class="presets" id="presets"></div>
+  <div class="send">
+    <input id="in" maxlength="200" autocomplete="off" placeholder="Write a message" autofocus>
+    <button class="btn" id="go">Send</button>
+  </div>
+  <div class="err" id="err"></div>
+</div>
+<script>
+var PRESETS = ['I need help', 'I am hungry', 'Come and see!', 'I did all my jobs!', 'I love you'];
+var msgs = [], last = 0, hiddenNew = 0, baseTitle = 'Messages';
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function draw() {
+  var box = document.getElementById('log'), h = '', i;
+  for (i = 0; i < msgs.length; i++) {
+    var m = msgs[i], me = m.from === 'child';
+    h += '<div class="bub ' + (me ? 'me' : 'them') + '">' + (me ? '' : '<small>' + esc(m.from) + '</small>') + esc(m.text) + '</div>';
+  }
+  box.innerHTML = h || '<div class="none">No messages yet</div>';
+  box.scrollTop = box.scrollHeight;
+}
+function tabTitle() { document.title = (hiddenNew ? '(' + hiddenNew + ') ' : '') + baseTitle; }
+function poll(first) {
+  fetch('/api/chat?after=' + last + '&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.last < last) { msgs = []; last = 0; return poll(true); } // the chat was cleared: start again
+    var got = j.messages || [];
+    if (!got.length) return;
+    for (var i = 0; i < got.length; i++) {
+      msgs.push(got[i]);
+      if (!first && document.hidden && got[i].from !== 'child') hiddenNew++;
+    }
+    msgs = msgs.slice(-50); last = msgs[msgs.length - 1].id;
+    draw(); tabTitle();
+  }, function () {});
+}
+function send(text) {
+  var el = document.getElementById('in'), t = (text || el.value || '').replace(/^\s+|\s+$/g, ''), err = document.getElementById('err');
+  if (!t) return;
+  err.textContent = '';
+  fetch('/api/chat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) }).then(function (r) {
+    if (r.status === 429) { err.textContent = 'Wait a moment, then try again.'; return; }
+    if (!r.ok) { err.textContent = 'That did not send. Try again.'; return; }
+    if (!text) el.value = '';
+    poll(false);
+  }, function () { err.textContent = 'No connection. Try again.'; });
+}
+(function init() {
+  fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+    if (c.chat_presets && c.chat_presets.length) PRESETS = c.chat_presets;
+  }, function () {}).then(function () {
+    var p = document.getElementById('presets'), i;
+    for (i = 0; i < PRESETS.length; i++) {
+      var b = document.createElement('button');
+      b.className = 'btn'; b.textContent = PRESETS[i];
+      b.onclick = (function (t) { return function () { send(t); }; })(PRESETS[i]);
+      p.appendChild(b);
+    }
+  });
+  document.getElementById('go').onclick = function () { send(); };
+  document.getElementById('in').onkeydown = function (e) { if (e.key === 'Enter') send(); };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { hiddenNew = 0; tabTitle(); document.getElementById('in').focus(); } });
+  poll(true);
+  setInterval(function () { poll(false); }, 4000);
+})();
+</script>
+</body>
+</html>

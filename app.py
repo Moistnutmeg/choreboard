@@ -54,6 +54,20 @@ def index():
     response.headers['Expires'] = '-1'
     return response
 
+@app.route('/chat')
+def chat_page():  # the child's laptop: the same chat as the iPad, as its own page
+    response = app.make_response(render_template('chat.html'))
+    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+    return response
+
+@app.route('/chat.webmanifest')
+def chat_manifest():  # lets a browser install /chat as an app
+    return jsonify({
+        'name': 'Messages', 'short_name': 'Messages', 'start_url': '/chat', 'scope': '/', 'display': 'standalone',
+        'background_color': '#dff1fb', 'theme_color': '#dff1fb',
+        'icons': [{'src': '/static/choreboard_icon.png', 'sizes': '192x192 256x256 512x512', 'type': 'image/png', 'purpose': 'any'}],
+    })
+
 @app.route('/admin')
 def admin():
     return render_template('admin.html')
