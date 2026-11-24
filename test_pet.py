@@ -205,4 +205,23 @@ with tempfile.TemporaryDirectory() as tmp:
         json.dump({'xp': 500, 'daily': {'key': '2026-11-21'}}, f)
     assert pet.read(path, now=T0)['stage'] == 'baby'
 
+# --- Christmas event: December only ---
+TD = calendar.timegm((2026, 12, 3, 12, 0, 0))
+s = fresh()
+progress(s, 6, 0, day='2026-11-21', week='2026-11-20')                # full day in November
+assert 'santa' not in s['unlocked']
+s = fresh()
+pet.apply_progress(s, '2026-12-3', 5, '2026-11-27', 0, 6, 6, TD)
+assert 'santa' not in s['unlocked']                                    # 5 of 6 is not a full day
+pet.apply_progress(s, '2026-12-3', 6, '2026-11-27', 0, 6, 6, TD)
+assert s['unlocked'] == ['santa']
+pet.apply_progress(s, '2026-12-3', 6, '2026-11-27', 6, 6, 6, TD)       # full week: antlers and the next weekly present
+assert s['unlocked'] == ['santa', 'antlers', 'hat']
+pet.apply_wear(s, 'antlers')
+assert s['worn'] == 'antlers'
+s2 = fresh()
+pet.apply_progress(s2, '2026-11-28', 6, '2026-11-27', 6, 6, 6, T0 + 7 * DAY)  # full week in November: no antlers
+assert s2['unlocked'] == ['hat']
+assert raises(pet.apply_wear, fresh(), 'santa')                        # locked until earned
+
 print('ok')

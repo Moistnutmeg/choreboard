@@ -9,6 +9,7 @@ PET_PATH = os.path.join(os.path.dirname(CONFIG_PATH), 'pet.json')
 
 DEFAULT_CONFIG = {
     "child_name": "LittleNugget",
+    "countdowns": [{"label": "Christmas", "date": "12-25", "emoji": "🎄"}],
     "daily": {
         "reward": "🍦 Ice Cream!",
         "chores": [

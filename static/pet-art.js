@@ -13,9 +13,9 @@ var PetArt = (function(){
     lilac: {c:'#ff8fb1', b:'#cdb8f2', s:'#b098df', p:'#ffd36b', d:'#e8a53a'},
     peach: {c:'#f0807f', b:'#ffcaa6', s:'#f0a67a', p:'#d9638c', d:'#b84a72'}
   };
-  var BASE = {o:'#2b4c7e', w:'#ffffff', y:'#ffd36b', z:'#e8a53a', r:'#ff8fb1', k:'#e0608a'};
+  var BASE = {o:'#2b4c7e', w:'#ffffff', y:'#ffd36b', z:'#e8a53a', r:'#ff8fb1', k:'#e0608a', R:'#e04545', B:'#a8683a'};
   // Sleep screen: everything dimmed, it is night.
-  var NIGHT = {o:'#16202f', b:'#4a6f8c', s:'#3b5a75', w:'#4a6f8c', p:'#8a4a62', c:'#8a4a62', d:'#6e3a4e', y:'#7a6a3a', z:'#5e5030', r:'#8a4a62', k:'#6e3a4e'};
+  var NIGHT = {o:'#16202f', b:'#4a6f8c', s:'#3b5a75', w:'#4a6f8c', p:'#8a4a62', c:'#8a4a62', d:'#6e3a4e', y:'#7a6a3a', z:'#5e5030', r:'#8a4a62', k:'#6e3a4e', R:'#8a3030', B:'#6e4a2c'};
   var SIL = '#7f9bbd';
 
   var EGG = [
@@ -120,6 +120,8 @@ var PetArt = (function(){
 
   var HAT = ["..oo..", ".oyyo.", "oyydyo"];
   var CROWN = ["y.yy.y", "yyyyyy", "zzzzzz"];
+  var SANTA = ["..oRwo", ".oRRRo", "owwwwo"];
+  var ANTLERS = ["B....B", "BB..BB", ".B..B."];
 
   function put(px, r, c, ch){ if (r >= 0 && r < 16 && c >= 0 && c < 16) px[r + ',' + c] = ch; }
   function layer(px, list, ch){ list.forEach(function(p){ put(px, p[0], p[1], p[2] || ch); }); }
@@ -154,6 +156,11 @@ var PetArt = (function(){
     });
     for (var c2 = st.L[1] + 3; c2 < st.R[1] - 1; c2++){ put(px, st.L[0], c2, 'k'); }
   }
+  function antlers(px, st){
+    stamp(px, ANTLERS, st.hat[0], st.hat[1]);
+    var c = Math.floor((st.L[1] + 1 + st.R[1]) / 2);
+    put(px, st.L[0] + 2, c, 'R'); put(px, st.L[0] + 2, c + 1, 'R'); // red nose
+  }
   function scarf(px, st){
     var r = st.neck[0], c0 = st.neck[1], c1 = st.neck[2], c;
     for (c = c0; c <= c1; c++){ put(px, r, c, (c - c0) % 3 === 2 ? 'k' : 'r'); }
@@ -173,6 +180,8 @@ var PetArt = (function(){
     face(px, st, mood, opts.blink);
     if (opts.worn === 'hat') stamp(px, HAT, st.hat[0], st.hat[1]);
     if (opts.worn === 'crown') stamp(px, CROWN, st.hat[0], st.hat[1]);
+    if (opts.worn === 'santa') stamp(px, SANTA, st.hat[0], st.hat[1]);
+    if (opts.worn === 'antlers') antlers(px, st);
     if (opts.worn === 'glasses') glasses(px, st);
     if (opts.worn === 'scarf') scarf(px, st);
     return px;

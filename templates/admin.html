@@ -217,6 +217,7 @@ function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').re
 
 async function saveAll() {
   const newConfig = {
+    ...config, // keep keys this page has no form for, such as countdowns
     child_name: document.getElementById('child-name').value.trim() || config.child_name,
     daily: {
       reward: document.getElementById('daily-reward').value.trim() || config.daily.reward,

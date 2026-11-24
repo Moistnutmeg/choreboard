@@ -33,7 +33,9 @@ AWAY_FOR = 48 * 3600
 EGG_COLORS = ['sky', 'pink', 'mint', 'lemon', 'lilac', 'peach']
 # One present per fully done week: accessories and decor, interleaved.
 PRESENTS = ['hat', 'plant', 'glasses', 'rug', 'scarf', 'lamp', 'crown', 'poster']
-ACCESSORIES = ['hat', 'glasses', 'scarf', 'crown']  # the rest of PRESENTS is room decor
+# Christmas event: a Santa hat for a fully done day in December, antlers for a fully done week in December.
+SEASONAL = ['santa', 'antlers']
+ACCESSORIES = ['hat', 'glasses', 'scarf', 'crown'] + SEASONAL  # the rest of PRESENTS is room decor
 
 KEY_RE = re.compile(r'^\d{4}-\d{1,2}-\d{1,2}$')
 LOCK = threading.Lock()
@@ -162,6 +164,8 @@ def apply_progress(state, day, daily_n, week, weekly_n, daily_total, weekly_tota
     if n >= daily_total and not rec['bonus_paid']:
         rec['bonus_paid'] = True
         gained += add_xp(state, XP_DAY_BONUS, now)
+        if d.month == 12 and 'santa' not in state['unlocked']:
+            state['unlocked'].append('santa')
     n = min(weekly_n, weekly_total)
     if n > wk['n_max']:
         gained += add_xp(state, (n - wk['n_max']) * XP_CHORE, now)
@@ -169,6 +173,8 @@ def apply_progress(state, day, daily_n, week, weekly_n, daily_total, weekly_tota
     if n >= weekly_total and not wk['bonus_paid']:
         wk['bonus_paid'] = True
         gained += add_xp(state, XP_WEEK_BONUS, now)
+        if d.month == 12 and 'antlers' not in state['unlocked']:
+            state['unlocked'].append('antlers')
         for p in PRESENTS:
             if p not in state['unlocked']:
                 state['unlocked'].append(p)

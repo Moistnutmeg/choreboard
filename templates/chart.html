@@ -45,6 +45,9 @@ html, body {
 .top { display: flex; align-items: center; flex-shrink: 0; margin-bottom: 16px; }
 .title { flex: 1; font-size: 32px; font-weight: 700; letter-spacing: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+.sleeps { text-align: center; margin-right: 2px; flex-shrink: 0; }
+.sleeps b { display: block; font-size: 16px; }
+.sleeps small { display: block; font-size: 12px; color: var(--muted); }
 .tabs { display: flex; margin-right: 14px; }
 .tab {
   background: #fff;
@@ -334,6 +337,7 @@ html, body {
 <div class="app" style="opacity:0;transition:opacity 0.3s" id="app">
   <div class="top">
     <div class="title" id="name-display">My jobs</div>
+    <div class="sleeps" id="sleeps"></div>
     <div class="tabs">
       <div class="tab active" id="tab-daily" onclick="switchTab('daily')">☀️ Daily<small id="daily-reset-label">starts again daily</small></div>
       <div class="tab" id="tab-weekly" onclick="switchTab('weekly')">📅 Weekly<small>starts again Friday</small></div>
@@ -471,7 +475,7 @@ function applyPet(s){
   else if(s.stage_index>seen.si||(s.stage_index===seen.si&&s.level>seen.lv)){ceremonyDue=true;}
   var had=ls('cb_gifts',null);
   if(had===null){ss('cb_gifts',s.unlocked.length);}
-  else if(s.unlocked.length>had){presentDue=PRESENT_LABEL[s.unlocked[s.unlocked.length-1]]||'a present';ss('cb_gifts',s.unlocked.length);}
+  else if(s.unlocked.length>had){presentDue=s.unlocked.slice(had).map(function(id){return PRESENT_LABEL[id]||'a present';}).join(' and ');ss('cb_gifts',s.unlocked.length);}
   refreshPetUI();
   afterSheet();
 }
@@ -756,20 +760,23 @@ function openBook(){
   });
   openSheet(h+'</div><button class="pbtn" onclick="closeSheet()">Close</button>');
 }
-var PRESENT_LABEL={hat:'a hat',crown:'a crown',glasses:'glasses',scarf:'a scarf',plant:'a plant',rug:'a rug',lamp:'a lamp',poster:'a poster'};
+var PRESENT_LABEL={hat:'a hat',crown:'a crown',glasses:'glasses',scarf:'a scarf',plant:'a plant',rug:'a rug',lamp:'a lamp',poster:'a poster',santa:'a Santa hat',antlers:'antlers'};
 var ACC=[['hat','Hat'],['crown','Crown'],['glasses','Glasses'],['scarf','Scarf']];
+var XMAS=[['santa','Santa hat'],['antlers','Antlers']]; // shown in December, or once earned
 var DECOR=[['plant','Plant'],['rug','Rug'],['lamp','Lamp'],['poster','Poster']];
 function openWardrobe(){
   if(!pet||pet.stage==='egg')return;
-  var h='<h2>Dress up</h2><p>Tap one to wear it. Tap again to take it off.</p><div class="row">';
-  ACC.forEach(function(a){
+  var xmas=new Date().getMonth()===11;
+  var list=ACC.concat(XMAS.filter(function(x){return xmas||pet.unlocked.indexOf(x[0])!==-1;}));
+  var h='<h2>Dress up</h2><p>Tap one to wear it. Tap again to take it off.</p><div class="row'+(list.length>4?' six':'')+'">';
+  list.forEach(function(a){
     var has=pet.unlocked.indexOf(a[0])!==-1;
     if(has)h+='<div class="tile btn'+(pet.worn===a[0]?' on':'')+'" onclick="wear(\''+a[0]+'\')"><div class="art">'+PetArt.svg(pet.stage,'idle',pet.egg_color,{worn:a[0]})+'</div><div class="lab">'+a[1]+'</div></div>';
     else h+='<div class="tile locked"><div class="art">?</div><div class="lab">Locked</div></div>';
   });
   h+='</div><p>Room: ';
   var got=[];DECOR.forEach(function(d){if(pet.unlocked.indexOf(d[0])!==-1)got.push(d[1]);});
-  h+=(got.length?got.join(', '):'nothing yet')+'. Finish every weekly job to unlock something new.</p>';
+  h+=(got.length?got.join(', '):'nothing yet')+'. Finish every weekly job to unlock something new.'+(xmas?' 🎄 Christmas: finish a whole day for a Santa hat and a whole week for antlers.':'')+'</p>';
   openSheet(h+'<button class="pbtn" onclick="closeSheet()">Close</button>');
 }
 function wear(item){
@@ -823,8 +830,33 @@ function refreshPetUI(){
   updatePet(getDoneArr().length);
 }
 
+/* "N sleeps until": the nearest yearly date in config.countdowns ({label,date:'MM-DD',emoji}). Christmas is the fallback. */
+function sleepsUntil(mm,dd,now){
+  var y=now.getFullYear(),t=Date.UTC(y,now.getMonth(),now.getDate());
+  var d=Date.UTC(y,mm-1,dd);
+  if(d<t)d=Date.UTC(y+1,mm-1,dd);
+  return Math.round((d-t)/86400000);
+}
+function renderSleeps(){
+  var el=document.getElementById('sleeps'),list=(config&&config.countdowns&&config.countdowns.length)?config.countdowns:[{label:'Christmas',date:'12-25',emoji:'🎄'}];
+  var now=new Date(),best=null;
+  list.forEach(function(c){
+    var m=/^(\d{1,2})-(\d{1,2})$/.exec(c&&c.date||'');
+    if(!m)return;
+    var n=sleepsUntil(+m[1],+m[2],now);
+    if(best===null||n<best.n)best={n:n,c:c};
+  });
+  if(!best){el.style.display='none';return;}
+  el.style.display='';
+  var em=best.c.emoji?best.c.emoji+' ':'';
+  el.innerHTML='<b></b><small></small>';
+  el.firstChild.textContent=best.n===0?em+'Today!':em+best.n+(best.n===1?' sleep':' sleeps');
+  el.lastChild.textContent=best.n===0?String(best.c.label||''):'until '+String(best.c.label||'');
+}
+
 function render(){
   if(!config)return;
+  renderSleeps();
   var name=config.child_name||'';
   var tab=config[activeTab];
   var done=getDoneArr();
