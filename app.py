@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request, send_from_directory, render_template
-import json, os, time
-import pet
+import hmac, json, os, time
+import chat, pet
 
 app = Flask(__name__)
 
@@ -124,6 +124,55 @@ def pet_wear():
 def pet_bonus():
     d = body()
     return pet_call(lambda s: pet.apply_bonus(s, d.get('xp'), time.time()))
+
+# ---- chat: the child sends from the iPad; a parent's reply or a Home Assistant push comes in through the inbox ----
+
+CHAT_PATH = os.path.join(os.path.dirname(CONFIG_PATH), 'chat.json')
+INBOX_TOKEN = os.environ.get('CHORE_INBOX_TOKEN', '')
+
+@app.route('/api/chat', methods=['GET'])
+def chat_list():
+    after = request.args.get('after', '0')
+    return jsonify({'messages': chat.read(CHAT_PATH, int(after) if after.isdigit() else 0), 'last': chat.last_id(CHAT_PATH)})
+
+@app.route('/api/chat/send', methods=['POST'])
+def chat_send():
+    try:
+        return jsonify(chat.add(CHAT_PATH, chat.CHILD, body().get('text'), time.time()))
+    except ValueError:
+        return jsonify({'error': 'empty message'}), 400
+    except chat.TooSoon:
+        return jsonify({'error': 'too soon'}), 429
+
+@app.route('/api/chat/latest', methods=['GET'])
+def chat_latest():  # Home Assistant polls this to notice a new message from the child
+    return jsonify(chat.latest_from_child(CHAT_PATH))
+
+def post_from_parent():
+    d = body()
+    sender = str(d.get('from') or 'Home')
+    if sender == chat.CHILD:
+        sender = 'Home'  # a push can never pose as the child
+    try:
+        return jsonify(chat.add(CHAT_PATH, sender, d.get('text'), time.time()))
+    except ValueError:
+        return jsonify({'error': 'empty message'}), 400
+
+@app.route('/api/chat/inbox', methods=['POST'])
+def chat_inbox():
+    sent = request.headers.get('X-Chore-Token', '')
+    if not INBOX_TOKEN or not hmac.compare_digest(sent, INBOX_TOKEN):
+        return jsonify({'error': 'forbidden'}), 403
+    return post_from_parent()
+
+@app.route('/api/chat/clear', methods=['POST'])
+def chat_clear():  # admin page only (no button on the child's page); like /admin it relies on the tailnet
+    chat.clear(CHAT_PATH)
+    return jsonify({'ok': True})
+
+@app.route('/api/chat/parent', methods=['POST'])
+def chat_parent():  # the admin page's Chat tab; like the rest of /admin it relies on the tailnet and no password
+    return post_from_parent()
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8090, debug=False)

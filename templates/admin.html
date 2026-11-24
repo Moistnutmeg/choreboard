@@ -4,25 +4,32 @@
   <link rel="icon" type="image/png" href="/static/choreboard_icon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2c2c2c">
 <title>Chore chart admin</title>
 <style>
 @font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('/static/fonts/JetBrainsMono-Regular.ttf') format('truetype'); }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-style: normal; font-display: swap; src: url('/static/fonts/JetBrainsMono-Bold.ttf') format('truetype'); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --sky:    #dff1fb;
-  --sky2:   #bfe2f5;
-  --shell:  #8fcdf0;
-  --navy:   #2b4c7e;
-  --text:   #1f3a5a;
-  --muted:  #46688f;
-  --pink:   #ff8fb1;
-  --pink-d: #c2416f;
+  color-scheme: dark;
+  /* MoistGrey, the house theme. Variable names are kept from the old light-blue file so the rules below did not change. */
+  --sky:    #2c2c2c;   /* page */
+  --sky2:   #3a3a3a;   /* card header */
+  --shell:  #a3a4a8;   /* buttons */
+  --navy:   #5c5d61;   /* borders and shadows */
+  --text:   #c8c8c4;
+  --muted:  #a8a8a0;
+  --pink:   #4a4b4f;   /* the "weekly" badge */
+  --pink-d: #e0e0dc;   /* focus ring */
+  --card:   #333333;
+  --field:  #262626;
+  --ink:    #1f1f1f;   /* text on the light-grey buttons */
 }
 body { background: var(--sky); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; color: var(--text); min-height: 100vh; }
 
 header {
-  background: #fff;
+  background: var(--card);
   border-bottom: 3px solid var(--navy);
   padding: 14px 24px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -31,7 +38,7 @@ header {
 .logo { font-size: 20px; font-weight: 400; }
 .save-all-btn {
   background: var(--shell); border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy);
-  padding: 9px 22px; color: var(--text); font-size: 14px; font-weight: 700;
+  padding: 9px 22px; color: var(--ink); font-size: 14px; font-weight: 700;
   cursor: pointer; font-family: inherit;
 }
 .save-all-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--navy); }
@@ -39,7 +46,7 @@ header {
 
 .toast {
   position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-  background: var(--navy); color: #fff; padding: 10px 24px;
+  background: #1f1f1f; border: 2px solid var(--navy); color: #e0e0dc; padding: 10px 24px;
   border-radius: 14px; font-size: 14px; font-weight: 400;
   opacity: 0; transition: opacity 0.3s; z-index: 100; pointer-events: none;
 }
@@ -47,10 +54,10 @@ header {
 
 main { max-width: 780px; margin: 0 auto; padding: 26px 16px 56px; display: flex; flex-direction: column; gap: 26px; }
 
-.card { background: #fff; border-radius: 20px; border: 3px solid var(--navy); box-shadow: 0 6px 0 var(--navy); overflow: hidden; }
+.card { background: var(--card); border-radius: 20px; border: 3px solid var(--navy); box-shadow: 0 6px 0 var(--navy); overflow: hidden; }
 .card-header { padding: 14px 20px; border-bottom: 3px solid var(--navy); background: var(--sky2); display: flex; align-items: center; gap: 12px; }
 .card-header h2 { font-size: 16px; font-weight: 700; }
-.card-header .badge { background: #fff; border: 2px solid var(--navy); color: var(--text); font-size: 12px; font-weight: 400; padding: 3px 12px; border-radius: 20px; }
+.card-header .badge { background: var(--field); border: 2px solid var(--navy); color: var(--text); font-size: 12px; font-weight: 400; padding: 3px 12px; border-radius: 20px; }
 .card-header .badge.weekly { background: var(--pink); }
 .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
 
@@ -58,7 +65,7 @@ main { max-width: 780px; margin: 0 auto; padding: 26px 16px 56px; display: flex;
 .field-label { font-size: 14px; font-weight: 400; color: var(--muted); }
 .field-input, .em-inp, .cn-inp {
   border: 2px solid var(--navy); border-radius: 12px;
-  color: var(--text); font-family: inherit; background: #fff;
+  color: var(--text); font-family: inherit; background: var(--field);
 }
 .field-input { width: 100%; padding: 10px 14px; font-size: 16px; }
 .field-input:focus, .em-inp:focus, .cn-inp:focus { border-color: var(--pink-d); outline: none; box-shadow: 0 0 0 3px var(--sky2); }
@@ -72,7 +79,25 @@ main { max-width: 780px; margin: 0 auto; padding: 26px 16px 56px; display: flex;
 .preview-strip { background: var(--sky); border: 2px solid var(--navy); border-radius: 14px; padding: 12px 16px; }
 .preview-strip .plabel { font-size: 14px; color: var(--muted); font-weight: 400; }
 .preview-chores { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.preview-chip { background: #fff; border: 2px solid var(--navy); border-radius: 20px; padding: 4px 12px; font-size: 14px; font-weight: 400; }
+.preview-chip { background: var(--field); border: 2px solid var(--navy); border-radius: 20px; padding: 4px 12px; font-size: 14px; font-weight: 400; }
+
+.tabs { display: flex; gap: 10px; }
+.atab { background: var(--card); border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy); padding: 9px 20px; color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.atab.on { color: var(--ink); background: var(--shell); transform: translateY(4px); box-shadow: 0 0 0 var(--navy); }
+.achat-log { height: 340px; overflow-y: auto; background: var(--sky); border: 2px solid var(--navy); border-radius: 14px; padding: 12px; }
+.achat-log .none { color: var(--muted); text-align: center; margin-top: 130px; }
+.abub { display: table; max-width: 75%; margin: 0 0 10px; padding: 8px 14px; border: 2px solid var(--navy); border-radius: 14px; font-size: 15px; line-height: 1.3; word-wrap: break-word; }
+.abub small { display: block; font-size: 11px; color: var(--muted); }
+.abub.kid { background: var(--field); }
+.abub.par { margin-left: auto; background: #4a4b4f; color: #e8e8e4; }
+.achat-send { display: flex; gap: 10px; }
+.achat-send select { border: 2px solid var(--navy); border-radius: 12px; padding: 10px 8px; font-family: inherit; font-size: 15px; background: var(--field); color: var(--text); }
+@media (max-width: 520px) {
+  header { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+  .logo { width: 100%; font-size: 17px; }
+  .tabs { flex: 1; }
+  .atab, .save-all-btn { padding: 8px 14px; }
+}
 </style>
 </head>
 <body>
@@ -81,10 +106,14 @@ main { max-width: 780px; margin: 0 auto; padding: 26px 16px 56px; display: flex;
 
 <header>
   <div class="logo">Chore chart admin</div>
-  <button class="save-all-btn" onclick="saveAll()">Save changes</button>
+  <div class="tabs">
+    <button class="atab on" id="atab-settings" onclick="showTab('settings')">Settings</button>
+    <button class="atab" id="atab-chat" onclick="showTab('chat')">Chat</button>
+  </div>
+  <button class="save-all-btn" id="save-btn" onclick="saveAll()">Save changes</button>
 </header>
 
-<main>
+<main id="main-settings">
 
   <!-- NAME -->
   <div class="card">
@@ -158,6 +187,26 @@ main { max-width: 780px; margin: 0 auto; padding: 26px 16px 56px; display: flex;
     </div>
   </div>
 
+</main>
+
+<main id="main-chat" style="display:none">
+  <div class="card">
+    <div class="card-header">
+      <h2>Chat with the chore board</h2>
+      <span class="badge" id="achat-status">loading</span>
+      <button class="save-all-btn" style="margin-left:auto" onclick="achatClear()">Clear chat</button>
+    </div>
+    <div class="card-body">
+      <div class="achat-log" id="achat-log"></div>
+      <div class="achat-send">
+        <select id="achat-from" aria-label="Sending as" onchange="try{localStorage.setItem('cb_admin_from',this.value)}catch(e){}">
+          <option>Mum</option><option>Dad</option>
+        </select>
+        <input class="field-input" id="achat-in" type="text" maxlength="200" autocomplete="off" placeholder="Message" onkeydown="if(event.key==='Enter')achatSend()">
+        <button class="save-all-btn" onclick="achatSend()">Send</button>
+      </div>
+    </div>
+  </div>
 </main>
 
 <script>
@@ -266,6 +315,56 @@ async function giveBonus() {
   showToast('Gave ' + xp + ' XP');
   loadPet();
 }
+
+function showTab(name) {
+  document.getElementById('main-settings').style.display = name === 'settings' ? '' : 'none';
+  document.getElementById('main-chat').style.display = name === 'chat' ? '' : 'none';
+  document.getElementById('save-btn').style.display = name === 'settings' ? '' : 'none';
+  document.getElementById('atab-settings').classList.toggle('on', name === 'settings');
+  document.getElementById('atab-chat').classList.toggle('on', name === 'chat');
+  if (name === 'chat') achatLoad();
+}
+
+let achatMsgs = [];
+async function achatLoad() {
+  try {
+    const j = await (await fetch('/api/chat?after=0&t=' + Date.now())).json();
+    const same = j.messages.length === achatMsgs.length && (!j.messages.length || j.messages[j.messages.length - 1].id === achatMsgs[achatMsgs.length - 1].id);
+    document.getElementById('achat-status').textContent = j.messages.length + ' messages';
+    if (same) return;
+    achatMsgs = j.messages;
+    const box = document.getElementById('achat-log');
+    box.innerHTML = achatMsgs.map(m => {
+      const kid = m.from === 'child';
+      const who = kid ? esc(config && config.child_name || 'Child') : esc(m.from);
+      return '<div class="abub ' + (kid ? 'kid' : 'par') + '"><small>' + who + '</small>' + esc(m.text) + '</div>';
+    }).join('') || '<div class="none">No messages yet</div>';
+    box.scrollTop = box.scrollHeight;
+  } catch (e) { document.getElementById('achat-status').textContent = 'unavailable'; }
+}
+async function achatClear() {
+  if (!confirm('Delete all messages for everyone, including on the chore board? This cannot be undone.')) return;
+  const res = await fetch('/api/chat/clear', { method: 'POST' });
+  if (!res.ok) { showToast('Could not clear'); return; }
+  achatMsgs = [{ id: -1 }]; // force a redraw even though the list is now empty
+  achatLoad();
+  showToast('Chat cleared');
+}
+async function achatSend() {
+  const inp = document.getElementById('achat-in');
+  const text = inp.value.trim();
+  if (!text) return;
+  const res = await fetch('/api/chat/parent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: document.getElementById('achat-from').value, text }),
+  });
+  if (!res.ok) { showToast('Could not send'); return; }
+  inp.value = '';
+  achatLoad();
+}
+try { const f = localStorage.getItem('cb_admin_from'); if (f) document.getElementById('achat-from').value = f; } catch (e) {}
+setInterval(() => { if (!document.hidden && document.getElementById('main-chat').style.display !== 'none') achatLoad(); }, 4000);
 
 loadConfig();
 loadPet();

@@ -288,6 +288,24 @@ html, body {
   -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none;
 }
 .card .err { color: var(--pink-d); font-size: 16px; font-weight: 700; margin-top: 10px; min-height: 20px; }
+
+/* CHAT */
+.tool { position: relative; }
+.tool .dot { display: none; position: absolute; top: -8px; right: -8px; min-width: 24px; height: 24px; padding: 0 5px; border: 3px solid var(--navy); border-radius: 12px; background: var(--pink); color: var(--navy); font-size: 13px; font-weight: 700; line-height: 18px; }
+.tool .dot.on { display: block; }
+.chat-log { height: 190px; overflow-y: auto; -webkit-overflow-scrolling: touch; text-align: left; background: #eaf7fc; border: 3px solid var(--navy); border-radius: 16px; padding: 10px 12px; -webkit-user-select: text; user-select: text; }
+.chat-log .none { color: var(--muted); font-size: 18px; text-align: center; margin-top: 70px; }
+.bub { display: table; max-width: 78%; margin: 0 0 8px; padding: 7px 12px; border: 3px solid var(--navy); border-radius: 16px; font-size: 20px; line-height: 1.25; word-wrap: break-word; }
+.bub small { display: block; font-size: 12px; color: var(--muted); }
+.bub.me { margin-left: auto; background: var(--shell); }
+.bub.them { margin-right: auto; background: #fff; }
+.chat-presets { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.chat-presets .pbtn { flex: none; margin: 6px 5px 0; padding: 8px 12px; font-size: 17px; }
+.chat-send { display: flex; margin-top: 12px; }
+.card .chat-send input { margin-top: 0; font-size: 22px; text-align: left; padding: 9px 12px; }
+.card.typing h2, .card.typing .chat-presets { display: none; }
+.card.typing .chat-log { height: 96px; margin-top: 0 !important; }
+.chat-send .pbtn { flex: none; margin: 0 0 5px 10px; padding: 8px 20px; }
 .cer-art { width: 280px; height: 280px; margin: 0 auto; position: relative; }
 .cer-art svg { width: 100%; height: 100%; display: block; }
 .flash { -webkit-animation: flash 0.5s steps(2, end); animation: flash 0.5s steps(2, end); }
@@ -343,6 +361,7 @@ html, body {
       <div class="tab" id="tab-weekly" onclick="switchTab('weekly')">📅 Weekly<small>starts again Friday</small></div>
       <div class="tab" id="tab-pet" onclick="switchTab('pet')">🐣 Pet<small id="pet-tab-sub">Egg</small></div>
     </div>
+    <button class="tool" onclick="openChat()" aria-label="Messages">💬<span class="dot" id="chat-dot"></span></button>
     <button class="tool" onclick="sleepOn()" aria-label="Screen off">🌙</button>
     <button class="tool" onclick="window.location.reload(true)" aria-label="Refresh">🔄</button>
   </div>
@@ -941,6 +960,75 @@ function manualReset(){
   render();
 }
 
+
+/* ── Chat: the child writes to the grown-ups; their replies and Home Assistant pushes show up here ── */
+var CHAT_PRESETS=['I need help','I am hungry','Come and see!','I did all my jobs!','I love you'];
+var chatLast=ls('cb_chat_last',0),chatSeen=ls('cb_chat_seen',0),chatMsgs=[];
+function chatUnread(){var n=0;for(var i=0;i<chatMsgs.length;i++){if(chatMsgs[i].id>chatSeen&&chatMsgs[i].from!=='child')n++;}return n;}
+function chatBadge(){
+  var n=chatUnread(),d=document.getElementById('chat-dot');
+  d.textContent=n>9?'9+':n;d.className='dot'+(n?' on':'');
+}
+function chatOpenNow(){return !!document.getElementById('chat-log');}
+function chatDraw(){
+  var box=document.getElementById('chat-log');if(!box)return;
+  var h='';
+  for(var i=0;i<chatMsgs.length;i++){
+    var m=chatMsgs[i],me=m.from==='child';
+    h+='<div class="bub '+(me?'me':'them')+'">'+(me?'':'<small>'+esc(m.from)+'</small>')+esc(m.text)+'</div>';
+  }
+  box.innerHTML=h||'<div class="none">No messages yet</div>';
+  box.scrollTop=box.scrollHeight;
+  if(chatMsgs.length)chatSeen=chatMsgs[chatMsgs.length-1].id;
+  ss('cb_chat_seen',chatSeen);chatBadge();
+}
+function chatPoll(){
+  fetch('/api/chat?after='+chatLast+'&t='+Date.now()).then(function(r){return r.json();}).then(function(j){
+    if(j.last<chatLast){chatMsgs=[];chatLast=0;ss('cb_chat_last',0);return chatLoadAll();} // the file was reset: start again
+    var got=j.messages||[];if(!got.length)return;
+    var fresh=false;
+    for(var i=0;i<got.length;i++){chatMsgs.push(got[i]);if(got[i].from!=='child')fresh=true;}
+    chatMsgs=chatMsgs.slice(-50);chatLast=chatMsgs[chatMsgs.length-1].id;ss('cb_chat_last',chatLast);
+    if(chatOpenNow())chatDraw();
+    else{chatBadge();if(fresh&&!blackoutOn()&&!sheetOpen())toast('New message!');}
+  },function(){});
+}
+function chatLoadAll(){ // first load: the whole history, without a "new message" toast
+  fetch('/api/chat?after=0&t='+Date.now()).then(function(r){return r.json();}).then(function(j){
+    chatMsgs=j.messages||[];chatLast=chatMsgs.length?chatMsgs[chatMsgs.length-1].id:0;
+    ss('cb_chat_last',chatLast);if(chatLast<chatSeen){chatSeen=0;}
+    chatBadge();if(chatOpenNow())chatDraw();
+  },function(){});
+}
+function openChat(){
+  var ps=(config&&config.chat_presets&&config.chat_presets.length)?config.chat_presets:CHAT_PRESETS,b='';
+  for(var i=0;i<ps.length;i++)b+='<button class="pbtn" onclick="chatSend(CHATP['+i+'])">'+esc(ps[i])+'</button>';
+  CHATP=ps;
+  openSheet('<h2>Messages</h2><div class="chat-log" id="chat-log" style="margin-top:14px"></div><div class="chat-presets">'+b+'</div>'+
+    '<div class="chat-send"><input id="chat-in" maxlength="200" autocomplete="off" placeholder="Write a message" onfocus="chatTyping(true)" onblur="chatTyping(false)"><button class="pbtn" onclick="chatSend()">Send</button></div>'+
+    '<div class="err" id="chat-err"></div><button class="pbtn" style="flex:none;margin-top:6px;padding:8px 30px" onclick="closeSheet()">Close</button>');
+  chatDraw();chatPoll();
+}
+var CHATP=CHAT_PRESETS;
+var typingT=0;
+function chatTyping(on){ // the iPad keyboard covers the lower half: while typing, show only the log and the box
+  clearTimeout(typingT);
+  var go=function(){var c=document.getElementById('card');if(c)c.className=on?'card typing':'card';var b=document.getElementById('chat-log');if(b)b.scrollTop=b.scrollHeight;};
+  if(on)go();else typingT=setTimeout(go,400);
+}
+function chatSend(text){
+  var el=document.getElementById('chat-in'),t=(text||(el?el.value:'')||'').replace(/^\s+|\s+$/g,'');
+  if(!t)return;
+  var err=document.getElementById('chat-err');if(err)err.textContent='';
+  fetch('/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).then(function(r){
+    if(r.status===429){if(err)err.textContent='Wait a moment, then try again.';return;}
+    if(!r.ok){if(err)err.textContent='That did not send. Try again.';return;}
+    if(el&&!text)el.value='';
+    chatPoll();
+  },function(){if(err)err.textContent='No connection. Try again.';});
+}
+setInterval(function(){if(config&&!document.hidden)chatPoll();},8000);
+
 function loadConfig(){
   fetch(CONFIG_URL+'?t='+Date.now()).then(function(res){return res.json();}).then(function(c){config=c;},function(){
     config={child_name:'',daily:{reward:'Ice cream',chores:[{emoji:'🛏️',name:'Make bed'},{emoji:'🦷',name:'Brush teeth'},{emoji:'🧺',name:'Tidy toys'},{emoji:'🍽️',name:'Clear dishes'},{emoji:'🐾',name:'Feed pet'},{emoji:'👗',name:'Get dressed'}]},weekly:{reward:'Movie night',chores:[{emoji:'🧹',name:'Vacuum room'},{emoji:'🪟',name:'Wipe surfaces'},{emoji:'🗑️',name:'Empty bins'},{emoji:'🧴',name:'Tidy bathroom'},{emoji:'👟',name:'Sort shoes'},{emoji:'📚',name:'Tidy bookshelf'}]}};
@@ -949,6 +1037,7 @@ function loadConfig(){
     document.getElementById('app').style.opacity='1';
     render();
     loadPet();
+    chatLoadAll();
   });
 }
 fitApp();window.addEventListener('resize',fitApp);window.addEventListener('orientationchange',fitApp);
