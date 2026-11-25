@@ -226,7 +226,7 @@ function buildChoreList(containerId, chores, type) {
     row.className = 'chore-row';
     row.innerHTML =
       '<span class="chore-num">' + (i+1) + '</span>' +
-      '<input class="em-inp" id="' + type + '-em-' + i + '" type="text" maxlength="2" value="' + esc(c.emoji) + '" oninput="updatePreview(\'' + type + '\')">' +
+      '<input class="em-inp" id="' + type + '-em-' + i + '" type="text" maxlength="8" value="' + esc(c.emoji) + '" oninput="updatePreview(\'' + type + '\')">' +
       '<input class="cn-inp" id="' + type + '-cn-' + i + '" type="text" maxlength="28" value="' + esc(c.name) + '" placeholder="Chore name" oninput="updatePreview(\'' + type + '\')">';
     el.appendChild(row);
   });
@@ -277,11 +277,15 @@ async function saveAll() {
       chores: readChores('weekly'),
     }
   };
-  await fetch('/api/config', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(newConfig),
-  });
+  let res;
+  try {
+    res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newConfig),
+    });
+  } catch (e) { res = null; }
+  if (!res || !res.ok) { showToast('Not saved: try again'); return; }
   config = newConfig;
   showToast();
 }

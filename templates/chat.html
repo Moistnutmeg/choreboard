@@ -45,7 +45,7 @@ h1 { font-size: 30px; font-weight: 700; margin-bottom: 14px; flex-shrink: 0; }
 </div>
 <script>
 var PRESETS = ['I need help', 'I am hungry', 'Come and see!', 'I did all my jobs!', 'I love you'];
-var msgs = [], last = 0, hiddenNew = 0, baseTitle = 'Messages';
+var msgs = [], last = 0, reset = null, hiddenNew = 0, baseTitle = 'Messages';
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function draw() {
   var box = document.getElementById('log'), h = '', i;
@@ -59,13 +59,17 @@ function draw() {
 function tabTitle() { document.title = (hiddenNew ? '(' + hiddenNew + ') ' : '') + baseTitle; }
 function poll(first) {
   fetch('/api/chat?after=' + last + '&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
-    if (j.last < last) { msgs = []; last = 0; return poll(true); } // the chat was cleared: start again
+    if ((reset !== null && j.reset !== reset) || j.last < last) { msgs = []; last = 0; reset = null; draw(); return poll(true); } // the chat was cleared: start again
+    reset = j.reset;
     var got = j.messages || [];
     if (!got.length) return;
+    var added = 0;
     for (var i = 0; i < got.length; i++) {
-      msgs.push(got[i]);
+      if (got[i].id <= last) continue; // a send and the timer can both be in flight: skip what is already shown
+      msgs.push(got[i]); added++;
       if (!first && document.hidden && got[i].from !== 'child') hiddenNew++;
     }
+    if (!added) return;
     msgs = msgs.slice(-50); last = msgs[msgs.length - 1].id;
     draw(); tabTitle();
   }, function () {});

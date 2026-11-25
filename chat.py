@@ -23,41 +23,63 @@ def _clean(text, limit):
     return text[:limit]
 
 
-def _load(path):
+def _load_all(path):
+    """The whole file: {'next': next id, 'reset': times cleared, 'messages': [...]}.
+    The old format was a bare list of messages; it is read as is and converted on the next save."""
     try:
         with open(path) as f:
             data = json.load(f)
-        return data if isinstance(data, list) else []
     except (OSError, ValueError):
-        return []  # missing or unreadable: start a fresh list, never crash the board
+        data = []  # missing or unreadable: start fresh, never crash the board
+    if isinstance(data, list):
+        data = {'messages': data}
+    if not isinstance(data, dict) or not isinstance(data.get('messages'), list):
+        data = {'messages': []}
+    msgs = data['messages']
+    top = msgs[-1]['id'] if msgs else 0
+    return {'next': max(int(data.get('next') or 1), top + 1), 'reset': int(data.get('reset') or 0), 'messages': msgs}
 
 
-def _save(path, msgs):
+def _load(path):
+    return _load_all(path)['messages']
+
+
+def _save(path, data):
     tmp = path + '.tmp'
     with open(tmp, 'w') as f:
-        json.dump(msgs, f, ensure_ascii=False)
+        json.dump(data, f, ensure_ascii=False)
     os.replace(tmp, path)
 
 
 def add(path, sender, text, now):
-    """Store one message and return it. The child is rate-limited; ids only go up."""
+    """Store one message and return it. The child is rate-limited; ids only go up, even across a clear."""
     text = _clean(text, MAX_TEXT)
     sender = _clean(sender, 20) if sender != CHILD else CHILD
     with _lock:
-        msgs = _load(path)
+        data = _load_all(path)
+        msgs = data['messages']
         if sender == CHILD:
             last = [m for m in msgs if m['from'] == CHILD]
             if last and now - last[-1]['ts'] < COOLDOWN:
                 raise TooSoon()
-        msg = {'id': (msgs[-1]['id'] + 1) if msgs else 1, 'ts': int(now), 'from': sender, 'text': text}
-        _save(path, (msgs + [msg])[-MAX_KEEP:])
+        msg = {'id': data['next'], 'ts': int(now), 'from': sender, 'text': text}
+        data['next'] += 1
+        data['messages'] = (msgs + [msg])[-MAX_KEEP:]
+        _save(path, data)
         return msg
 
 
 def clear(path):
-    """Delete every message. Ids start again from 1; pages and Home Assistant cope with that (see last_id)."""
+    """Delete every message. Ids keep counting up, so a poll can never mistake new messages for old ones;
+    'reset' goes up by one so pages know to drop what they are showing."""
     with _lock:
-        _save(path, [])
+        data = _load_all(path)
+        _save(path, {'next': data['next'], 'reset': data['reset'] + 1, 'messages': []})
+
+
+def reset_count(path):
+    with _lock:
+        return _load_all(path)['reset']
 
 
 def read(path, after=0):

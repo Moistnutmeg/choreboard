@@ -291,7 +291,7 @@ html, body {
 
 /* CHAT */
 .tool { position: relative; }
-.tool .dot { display: none; position: absolute; top: -8px; right: -8px; min-width: 24px; height: 24px; padding: 0 5px; border: 3px solid var(--navy); border-radius: 12px; background: var(--pink); color: var(--navy); font-size: 13px; font-weight: 700; line-height: 18px; }
+.tool .dot { display: none; position: absolute; width: auto; margin: 0; top: -8px; right: -8px; min-width: 24px; height: 24px; padding: 0 5px; border: 3px solid var(--navy); border-radius: 12px; background: var(--pink); color: var(--navy); font-size: 13px; font-weight: 700; line-height: 18px; }
 .tool .dot.on { display: block; }
 .chat-log { height: 190px; overflow-y: auto; -webkit-overflow-scrolling: touch; text-align: left; background: #eaf7fc; border: 3px solid var(--navy); border-radius: 16px; padding: 10px 12px; -webkit-user-select: text; user-select: text; }
 .chat-log .none { color: var(--muted); font-size: 18px; text-align: center; margin-top: 70px; }
@@ -473,6 +473,16 @@ function keys(){
   dDone=getDone('daily');wDone=getDone('weekly');
   return {day:ls('au_d_ts',todayKey()),week:ls('au_w_ts',thisWeekKey())};
 }
+// A board left on overnight (or asleep on the moon screen) keeps yesterday's ticks on screen until something re-renders.
+// Check the day and week keys every minute and on wake; when they turn over, re-key and redraw.
+var shownKeys=todayKey()+'|'+thisWeekKey();
+function rollover(){
+  var k=todayKey()+'|'+thisWeekKey();
+  if(!config||k===shownKeys)return false;
+  shownKeys=k;keys();render();reported=false;loadPet();
+  return true;
+}
+setInterval(function(){if(!document.hidden)rollover();},60000);
 function reportProgress(){
   if(!config)return;
   var k=keys();
@@ -523,7 +533,9 @@ function showPet(name,state){
 }
 var HEART='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="#ff8fb1" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>';
 function floatHeart(name){
-  var v=views[name],box=document.getElementById(v.box),h=document.createElement('div');
+  var v=views[name],box=document.getElementById(v.box);
+  if(!box.offsetWidth||blackoutOn()||document.hidden)return; // hidden tab, moon screen or screen off: no hearts to draw
+  var h=document.createElement('div');
   h.className='heart';h.innerHTML=HEART;
   h.style.left=Math.round(box.clientWidth/2-14+(Math.random()-0.5)*110)+'px';
   h.style.bottom=(name==='room'?Math.round(box.clientHeight*0.5):v.heartBottom)+'px';
@@ -547,6 +559,7 @@ setInterval(function(){
   if(petStage()==='egg')return;
   ['dev','room'].forEach(function(n){
     var s=views[n].state;
+    if(!document.getElementById(views[n].box).offsetWidth||blackoutOn()||document.hidden)return; // only blink what is on screen
     if(s==='idle'||s==='happy'){blink=true;showPet(n,s);setTimeout(function(){blink=false;showPet(n,s);},160);}
   });
 },3600);
@@ -576,7 +589,7 @@ function sleepOn(){
 function sleepOff(){
   clearInterval(clockTimer);
   document.getElementById('blackout').classList.remove('active');
-  loadPet();
+  if(!rollover())loadPet();
 }
 
 /* ── Chart handheld ── */
@@ -682,7 +695,8 @@ function cleanPoop(el){
   el.className='poop gone';
   var k=keys();
   petReq('POST','/api/pet/care',{action:'clean',day:k.day},function(j){
-    if(j)floatText('room',j.gained>0?'+'+j.gained+' XP':'Clean!',280);
+    if(!j){poopKey=-1;renderPoops();layoutRoom();return;} // failed: put the poop back
+    floatText('room',j.gained>0?'+'+j.gained+' XP':'Clean!',280);
   });
 }
 function toy(cls,svg,x,y,dx){
@@ -918,6 +932,7 @@ function switchTab(tab){
 }
 
 function toggleChore(i,card){
+  if(rollover())return; // a tap on yesterday's board just shows today's fresh one
   var done=getDoneArr(),N=total();
   var at=done.indexOf(i);
   if(at!==-1){
@@ -963,7 +978,7 @@ function manualReset(){
 
 /* ── Chat: the child writes to the grown-ups; their replies and Home Assistant pushes show up here ── */
 var CHAT_PRESETS=['I need help','I am hungry','Come and see!','I did all my jobs!','I love you'];
-var chatLast=ls('cb_chat_last',0),chatSeen=ls('cb_chat_seen',0),chatMsgs=[];
+var chatLast=ls('cb_chat_last',0),chatSeen=ls('cb_chat_seen',0),chatMsgs=[],chatReset=null;
 function chatUnread(){var n=0;for(var i=0;i<chatMsgs.length;i++){if(chatMsgs[i].id>chatSeen&&chatMsgs[i].from!=='child')n++;}return n;}
 function chatBadge(){
   var n=chatUnread(),d=document.getElementById('chat-dot');
@@ -984,10 +999,11 @@ function chatDraw(){
 }
 function chatPoll(){
   fetch('/api/chat?after='+chatLast+'&t='+Date.now()).then(function(r){return r.json();}).then(function(j){
-    if(j.last<chatLast){chatMsgs=[];chatLast=0;ss('cb_chat_last',0);return chatLoadAll();} // the file was reset: start again
+    if((chatReset!==null&&j.reset!==chatReset)||j.last<chatLast){chatMsgs=[];chatLast=0;ss('cb_chat_last',0);return chatLoadAll();} // cleared: start again
     var got=j.messages||[];if(!got.length)return;
-    var fresh=false;
-    for(var i=0;i<got.length;i++){chatMsgs.push(got[i]);if(got[i].from!=='child')fresh=true;}
+    var fresh=false,added=0;
+    for(var i=0;i<got.length;i++){if(got[i].id<=chatLast)continue;chatMsgs.push(got[i]);added++;if(got[i].from!=='child')fresh=true;}
+    if(!added)return;
     chatMsgs=chatMsgs.slice(-50);chatLast=chatMsgs[chatMsgs.length-1].id;ss('cb_chat_last',chatLast);
     if(chatOpenNow())chatDraw();
     else{chatBadge();if(fresh&&!blackoutOn()&&!sheetOpen())toast('New message!');}
@@ -995,7 +1011,7 @@ function chatPoll(){
 }
 function chatLoadAll(){ // first load: the whole history, without a "new message" toast
   fetch('/api/chat?after=0&t='+Date.now()).then(function(r){return r.json();}).then(function(j){
-    chatMsgs=j.messages||[];chatLast=chatMsgs.length?chatMsgs[chatMsgs.length-1].id:0;
+    chatMsgs=j.messages||[];chatReset=j.reset;chatLast=chatMsgs.length?chatMsgs[chatMsgs.length-1].id:0;
     ss('cb_chat_last',chatLast);if(chatLast<chatSeen){chatSeen=0;}
     chatBadge();if(chatOpenNow())chatDraw();
   },function(){});
@@ -1041,7 +1057,7 @@ function loadConfig(){
   });
 }
 fitApp();window.addEventListener('resize',fitApp);window.addEventListener('orientationchange',fitApp);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&config){reported=false;loadPet();}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&config&&!rollover()){reported=false;loadPet();}});
 setInterval(function(){if(onPet&&!document.hidden&&!sheetOpen())loadPet();},60000); // poop and new day show up without a refresh
 loadConfig();
 </script>

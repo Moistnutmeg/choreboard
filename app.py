@@ -43,8 +43,22 @@ def read_config():
 
 def write_config(data):
     os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
-    with open(CONFIG_PATH, 'w') as f:
+    tmp = CONFIG_PATH + '.tmp'  # write then rename, so a crash mid-save cannot leave a half-written config
+    with open(tmp, 'w') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, CONFIG_PATH)
+
+def config_ok(data):
+    """The board and the pet routes need daily and weekly chore lists; refuse a save that would break them."""
+    if not isinstance(data, dict):
+        return False
+    for k in ('daily', 'weekly'):
+        part = data.get(k)
+        if not isinstance(part, dict) or not isinstance(part.get('chores'), list) or not part['chores']:
+            return False
+        if not all(isinstance(c, dict) for c in part['chores']):
+            return False
+    return True
 
 @app.route('/')
 def index():
@@ -65,7 +79,8 @@ def chat_manifest():  # lets a browser install /chat as an app
     return jsonify({
         'name': 'Messages', 'short_name': 'Messages', 'start_url': '/chat', 'scope': '/', 'display': 'standalone',
         'background_color': '#dff1fb', 'theme_color': '#dff1fb',
-        'icons': [{'src': '/static/choreboard_icon.png', 'sizes': '192x192 256x256 512x512', 'type': 'image/png', 'purpose': 'any'}],
+        'icons': [{'src': '/static/icon-%d.png' % n, 'sizes': '%dx%d' % (n, n), 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]
+                 + [{'src': '/static/choreboard_icon.png', 'sizes': '256x256', 'type': 'image/png', 'purpose': 'any'}],
     })
 
 @app.route('/admin')
@@ -78,9 +93,9 @@ def get_config():
 
 @app.route('/api/config', methods=['POST'])
 def set_config():
-    data = request.get_json()
-    if not data:
-        return jsonify({'error': 'no data'}), 400
+    data = request.get_json(silent=True)
+    if not config_ok(data):
+        return jsonify({'error': 'config needs daily and weekly chore lists'}), 400
     write_config(data)
     return jsonify({'ok': True})
 
@@ -147,7 +162,8 @@ INBOX_TOKEN = os.environ.get('CHORE_INBOX_TOKEN', '')
 @app.route('/api/chat', methods=['GET'])
 def chat_list():
     after = request.args.get('after', '0')
-    return jsonify({'messages': chat.read(CHAT_PATH, int(after) if after.isdigit() else 0), 'last': chat.last_id(CHAT_PATH)})
+    return jsonify({'messages': chat.read(CHAT_PATH, int(after) if after.isdigit() else 0), 'last': chat.last_id(CHAT_PATH),
+                    'reset': chat.reset_count(CHAT_PATH)})  # 'reset' changes on every clear: pages drop what they show
 
 @app.route('/api/chat/send', methods=['POST'])
 def chat_send():
@@ -164,8 +180,8 @@ def chat_latest():  # Home Assistant polls this to notice a new message from the
 
 def post_from_parent():
     d = body()
-    sender = str(d.get('from') or 'Home')
-    if sender == chat.CHILD:
+    sender = ' '.join(str(d.get('from') or '').split()) or 'Home'  # same tidy-up chat.add does, so ' child ' is caught too
+    if sender.lower() == chat.CHILD:
         sender = 'Home'  # a push can never pose as the child
     try:
         return jsonify(chat.add(CHAT_PATH, sender, d.get('text'), time.time()))
