@@ -121,7 +121,7 @@ def _check_key(key, now, spread):
 
 
 def _roll_daily(state, day, now):
-    d = _check_key(day, now, 2)
+    d = _check_key(day, now, 1)  # local days run up to one ahead of UTC; more is a wrong clock, and would block today
     cur = state['daily']
     if cur['key'] is None or parse_key(cur['key']) < d:
         state['daily'] = {'key': day, 'n_max': 0, 'bonus_paid': False, 'feed': False, 'play': False, 'clean_xp': 0}

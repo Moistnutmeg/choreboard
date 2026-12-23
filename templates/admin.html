@@ -256,7 +256,7 @@ function populate() {
 }
 
 function readChores(type) {
-  return Array.from({length: 6}, (_, i) => ({
+  return Array.from({length: config[type].chores.length}, (_, i) => ({
     emoji: (document.getElementById(type + '-em-' + i).value.trim() || config[type].chores[i].emoji),
     name:  (document.getElementById(type + '-cn-' + i).value.trim() || config[type].chores[i].name),
   }));
@@ -348,7 +348,7 @@ async function achatLoad() {
 }
 async function achatClear() {
   if (!confirm('Delete all messages for everyone, including on the chore board? This cannot be undone.')) return;
-  const res = await fetch('/api/chat/clear', { method: 'POST' });
+  const res = await fetch('/api/chat/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
   if (!res.ok) { showToast('Could not clear'); return; }
   achatMsgs = [{ id: -1 }]; // force a redraw even though the list is now empty
   achatLoad();

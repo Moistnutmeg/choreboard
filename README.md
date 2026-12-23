@@ -58,8 +58,13 @@ go up. The pet file holds XP, stage, name, colour, unlocked items, a best-streak
 timestamps.
 
 That is a deliberate trade. Ticks do not sync across devices, and clearing browser data resets the
-day, but the pet survives because it lives on the server. A compromise of the server reveals a list of
-chores and a rough activity level, and nothing about which specific chores a child did.
+day, but the pet survives because it lives on the server.
+
+The family chat is the exception. The server keeps the last 50 messages in `/data/chat.json`, so a
+compromise of the server reveals those as well as the list of chores and a rough activity level. It still
+reveals nothing about which specific chores a child did. The board itself sends messages nowhere. If you
+connect it to something like Home Assistant to get messages on a phone, they also pass through that
+app's push service.
 
 The full reasoning, including what went wrong along the way, is in [WRITEUP.md](WRITEUP.md).
 
@@ -96,13 +101,15 @@ explicit about what would have to change first.
 | --- | --- |
 | `app.py` | Flask app, config read/write, JSON API, pet routes |
 | `pet.py` | Pet rules: XP, stages, care caps, streak, atomic JSON store (pure functions) |
-| `test_pet.py` | Plain-assert tests for `pet.py`: `python3 test_pet.py` |
+| `chat.py` | Family chat: message store, rate limit, ids that survive a clear (pure functions) |
+| `test_pet.py`, `test_chat.py`, `test_app.py` | Plain-assert tests, run each with `python3`. `test_app.py` needs Flask |
 | `templates/chart.html` | The kid-facing chart, completion state in localStorage |
-| `templates/admin.html` | Parent-facing config editor |
+| `templates/admin.html` | Parent-facing config editor and chat tab |
+| `templates/chat.html` | The chat as its own page, `/chat` |
 | `static/` | Favicon, the bundled JetBrains Mono fonts and `pet-art.js` (all pixel art) |
 | `docs/screenshots/` | Screenshots used in this README |
-| `Dockerfile` | python:3.11-slim, Flask, port 8090, `/data` volume, copies `app.py`, `pet.py`, `templates/` and `static/` |
-| `rebuild.sh` | Build and restart the container |
+| `Dockerfile` | python:3.11-slim, Flask, port 8090, `/data` volume, copies `app.py`, `pet.py`, `chat.py`, `templates/` and `static/` |
+| `rebuild.sh` | Build, then restart the container. Reads an optional `chat.env` for the inbox token |
 
 ## Licence
 

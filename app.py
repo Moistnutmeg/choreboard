@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request, send_from_directory, render_template
+from flask import Flask, jsonify, request, render_template
 import hmac, json, os, time
 import chat, pet
 
@@ -162,7 +162,7 @@ INBOX_TOKEN = os.environ.get('CHORE_INBOX_TOKEN', '')
 @app.route('/api/chat', methods=['GET'])
 def chat_list():
     after = request.args.get('after', '0')
-    return jsonify({'messages': chat.read(CHAT_PATH, int(after) if after.isdigit() else 0), 'last': chat.last_id(CHAT_PATH),
+    return jsonify({'messages': chat.read(CHAT_PATH, int(after) if after.isdecimal() else 0), 'last': chat.last_id(CHAT_PATH),
                     'reset': chat.reset_count(CHAT_PATH)})  # 'reset' changes on every clear: pages drop what they show
 
 @app.route('/api/chat/send', methods=['POST'])
@@ -191,17 +191,19 @@ def post_from_parent():
 @app.route('/api/chat/inbox', methods=['POST'])
 def chat_inbox():
     sent = request.headers.get('X-Chore-Token', '')
-    if not INBOX_TOKEN or not hmac.compare_digest(sent, INBOX_TOKEN):
+    if not INBOX_TOKEN or not hmac.compare_digest(sent.encode(), INBOX_TOKEN.encode()):
         return jsonify({'error': 'forbidden'}), 403
     return post_from_parent()
 
 @app.route('/api/chat/clear', methods=['POST'])
-def chat_clear():  # admin page only (no button on the child's page); like /admin it relies on the tailnet
+def chat_clear():  # admin page only (no button on the child's page); like /admin it has no password
+    if not request.is_json:  # a form on some other website can post here from a home browser, but it cannot send JSON
+        return jsonify({'error': 'json only'}), 415
     chat.clear(CHAT_PATH)
     return jsonify({'ok': True})
 
 @app.route('/api/chat/parent', methods=['POST'])
-def chat_parent():  # the admin page's Chat tab; like the rest of /admin it relies on the tailnet and no password
+def chat_parent():  # the admin page's Chat tab; like the rest of /admin it has no password (home network and tailnet)
     return post_from_parent()
 
 if __name__ == '__main__':

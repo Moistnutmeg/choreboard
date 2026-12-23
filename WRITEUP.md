@@ -4,7 +4,7 @@
 
 LittleNugget needed a chore chart. The app-store options all wanted the same thing: an account, a cloud sync, usually ads or an in-app purchase wall, and a data-collection policy written for a company's lawyers, not for a parent trying to figure out if their kid remembered to feed the fish. None of that is proportionate to what the problem actually is — a list of chores, a way to tick them off, and a small reward at the end.
 
-So I built Choreboard: a self-hosted chore chart, served from my home server, running on an iPad mounted on the wall. No account. No cloud. No third party ever sees that LittleNugget exists, let alone what her chores are or when she does them.
+So I built Choreboard: a self-hosted chore chart, served from my home server, running on an iPad mounted on the wall. No account. No cloud. No third party ever sees what her chores are or when she does them. (A family chat came later, and it changes part of this. See the update below.)
 
 This write-up is less about the code (it's a small Flask app, nothing exotic) and more about the design decisions behind it, and the handful of real engineering lessons that came out of a project I actually had to keep working for a real user, not just get running once for a screenshot.
 
@@ -12,11 +12,13 @@ This write-up is less about the code (it's a small Flask app, nothing exotic) an
 
 Before writing any code, I set one rule: collect the least data possible, and keep whatever's collected as close to the child's own device as it could reasonably be. That rule produced two concrete decisions:
 
-**The server only ever holds the chore *configuration*** — the list of chores, their names, emoji, and the reward text. That's it. It's stored in a single JSON file (`config.json`) on the server, editable through a parent-only admin panel. There's no user table, no accounts, no login for the child at all — the iPad simply displays whatever's in that file.
+**The first version of the server only held the chore *configuration*** — the list of chores, their names, emoji, and the reward text. That's it. It's stored in a single JSON file (`config.json`) on the server, editable through a parent-only admin panel. There's no user table, no accounts, no login for the child at all — the iPad simply displays whatever's in that file.
 
 **Completion state — which chores are done today — never leaves the device.** It's stored in the iPad's browser `localStorage`, not on the server. The server has no record of when a chore was ticked off, how long it took, or any behavioural pattern at all. If someone compromised the server entirely, the worst they'd learn is a list of chore names and a reward description — nothing about the child's actual behaviour, habits, or timing.
 
 This is privacy-by-design in miniature: not a policy document, just an architecture that makes certain data simply not exist anywhere it could leak from.
+
+**Update, December 2026: the server now holds more than that, and I should say so.** Two later features needed shared state. The virtual pet stores its progress on the server, including how many chores were done today, but not which ones. The family chat stores the last 50 messages between LittleNugget and her parents. Those messages also reach our phones as Home Assistant notifications, and phone notifications normally travel through the phone maker's push service. So the two decisions above still hold for chores, but a compromise of the server today would also reveal recent messages. I kept the store small and gave the parents a button to clear it, and I would not add the chat to a version meant for anyone outside our house without revisiting that.
 
 ## How it actually works
 

@@ -31,4 +31,10 @@ assert c.get('/api/chat/latest').get_json()['id'] == 0  # nothing from the child
 # the inbox still needs its token
 assert c.post('/api/chat/inbox', json={'from': 'Dad', 'text': 'x'}).status_code == 403
 assert c.post('/api/chat/inbox', json={'from': 'Dad', 'text': 'x'}, headers={'X-Chore-Token': 'test-token'}).status_code == 200
+assert c.post('/api/chat/inbox', json={'text': 'x'}, headers={'X-Chore-Token': 'caf\u00e9'}).status_code == 403
+assert c.get('/api/chat?after=\u00b2').status_code == 200  # a superscript digit is not a number
+
+# another website can make a browser post a form here; only JSON may clear the chat
+assert c.post('/api/chat/clear', data={'a': '1'}).status_code == 415 and c.get('/api/chat').get_json()['messages']
+assert c.post('/api/chat/clear', json={}).status_code == 200 and not c.get('/api/chat').get_json()['messages']
 print('test_app.py: all passed')

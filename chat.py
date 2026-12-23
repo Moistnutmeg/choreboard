@@ -29,8 +29,14 @@ def _load_all(path):
     try:
         with open(path) as f:
             data = json.load(f)
+    except FileNotFoundError:
+        data = []
     except (OSError, ValueError):
-        data = []  # missing or unreadable: start fresh, never crash the board
+        data = []  # unreadable: start fresh, never crash the board, but keep the old file for a person to look at
+        try:
+            os.replace(path, path + '.bad')
+        except OSError:
+            pass
     if isinstance(data, list):
         data = {'messages': data}
     if not isinstance(data, dict) or not isinstance(data.get('messages'), list):

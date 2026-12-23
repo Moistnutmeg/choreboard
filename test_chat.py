@@ -30,6 +30,7 @@ msgs = chat.read(P)
 assert len(msgs) == chat.MAX_KEEP and msgs[-1]['id'] == 64                  # ids keep rising after trimming
 open(P, 'w').write('not json')
 assert chat.read(P) == [] and chat.add(P, 'Mum', 'back', 900)['id'] == 1    # a corrupt file does not crash the board
+assert open(P + '.bad').read() == 'not json'                                # and is kept aside, not overwritten
 assert chat.latest_from_child(os.path.join(tempfile.mkdtemp(), 'none.json'))['id'] == 0
 assert chat.last_id(P) == 1 and chat.last_id(os.path.join(tempfile.mkdtemp(), 'none.json')) == 0
 assert chat.reset_count(P) == 0
