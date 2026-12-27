@@ -330,7 +330,7 @@ function showTab(name) {
   if (name === 'chat') achatLoad();
 }
 
-let achatMsgs = [];
+let achatMsgs = [{ id: -1 }]; // not empty, so the first load always draws, even with no messages
 async function achatLoad() {
   try {
     const j = await (await fetch('/api/chat?after=0&t=' + Date.now())).json();
@@ -369,6 +369,7 @@ async function achatSend() {
   achatLoad();
 }
 try { const f = localStorage.getItem('cb_admin_from'); if (f) document.getElementById('achat-from').value = f; } catch (e) {}
+if (location.hash === '#chat') showTab('chat'); // /admin#chat opens on the Chat tab
 setInterval(() => { if (!document.hidden && document.getElementById('main-chat').style.display !== 'none') achatLoad(); }, 4000);
 
 loadConfig();
