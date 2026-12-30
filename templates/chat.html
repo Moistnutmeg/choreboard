@@ -14,9 +14,19 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root { --sky: #dff1fb; --sky2: #bfe2f5; --shell: #8fcdf0; --navy: #2b4c7e; --text: #1f3a5a; --muted: #46688f; --pink: #ff8fb1; --pink-d: #c2416f; }
 html, body { height: 100%; background: var(--sky); color: var(--text); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+.fx { position: absolute; left: 0; top: 0; pointer-events: none; image-rendering: pixelated; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; flex-shrink: 0; margin-bottom: 10px; }
+#pet { width: 96px; height: 96px; }
+#pet svg { display: block; width: 100%; height: 100%; }
+#pet.idle { animation: bob 1.2s steps(1, end) infinite; }
+#pet.cheer { animation: hop .4s steps(1, end) 4; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes hop { 50% { transform: translateY(-18px); } }
+@media (prefers-reduced-motion: reduce) { #pet { animation: none !important; } }
 .app { display: flex; flex-direction: column; height: 100%; max-width: 900px; margin: 0 auto; padding: 18px 22px 22px; }
-h1 { font-size: 30px; font-weight: 700; margin-bottom: 14px; flex-shrink: 0; }
-.log { flex: 1; min-height: 0; overflow-y: auto; background: #eaf7fc; border: 3px solid var(--navy); border-radius: 18px; padding: 14px 16px; }
+h1 { font-size: 30px; font-weight: 700; }
+.logbox { position: relative; flex: 1; min-height: 0; } /* the hearts stay in here */
+.log { height: 100%; overflow-y: auto; background: #eaf7fc; border: 3px solid var(--navy); border-radius: 18px; padding: 14px 16px; }
 .log .none { color: var(--muted); font-size: 20px; text-align: center; margin-top: 80px; }
 .bub { display: table; max-width: 78%; margin: 0 0 10px; padding: 8px 14px; border: 3px solid var(--navy); border-radius: 16px; font-size: 22px; line-height: 1.25; word-wrap: break-word; }
 .bub small { display: block; font-size: 13px; color: var(--muted); }
@@ -35,8 +45,8 @@ h1 { font-size: 30px; font-weight: 700; margin-bottom: 14px; flex-shrink: 0; }
 </head>
 <body>
 <div class="app">
-  <h1 id="title">Messages</h1>
-  <div class="log" id="log"></div>
+  <div class="head"><h1 id="title">Messages</h1><div id="pet" aria-hidden="true"></div></div>
+  <div class="logbox"><div class="log" id="log"></div></div>
   <div class="presets" id="presets"></div>
   <div class="send">
     <input id="in" maxlength="200" autocomplete="off" placeholder="Write a message" autofocus>
@@ -44,6 +54,8 @@ h1 { font-size: 30px; font-weight: 700; margin-bottom: 14px; flex-shrink: 0; }
   </div>
   <div class="err" id="err"></div>
 </div>
+<script src="/static/pet-art.js"></script>
+<script src="/static/board-fx.js"></script>
 <script>
 var PRESETS = ['I need help', 'I am hungry', 'Come and see!', 'I did all my jobs!', 'I love you'];
 var msgs = [], last = 0, reset = null, hiddenNew = 0, baseTitle = 'Messages';
@@ -57,22 +69,26 @@ function draw() {
   box.innerHTML = h || '<div class="none">No messages yet</div>';
   box.scrollTop = box.scrollHeight;
 }
+var cheerT = 0;
+function cheer() { var p = document.getElementById('pet'); p.className = 'cheer'; clearTimeout(cheerT); cheerT = setTimeout(function () { p.className = 'idle'; }, 1600); }
+function sentFx(t) { // hearts for a loving message, stars for any other, from the newest bubble
+  var box = document.querySelector('.logbox'), all = document.querySelectorAll('.bub.me'), at = all.length ? BoardFx.middle(box, all[all.length - 1]) : null;
+  if (at) BoardFx.burst(box, at[0], at[1], /love|❤|💕|xx/i.test(t) ? { kinds: ['heart'], colours: ['#ff8fb1', '#ff8fb1', '#cdb8f2', '#ffb38a'], n: 14, speed: 46, gravity: -14, lift: 14, sway: 8, life: 1.5 } : { kinds: ['star', 'plus', 'plus'], n: 9, speed: 42, life: 0.9 });
+  cheer();
+}
 function tabTitle() { document.title = (hiddenNew ? '(' + hiddenNew + ') ' : '') + baseTitle; }
-function poll(first) {
+function poll(first, then) {
   fetch('/api/chat?after=' + last + '&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
     if ((reset !== null && j.reset !== reset) || j.last < last) { msgs = []; last = 0; reset = null; draw(); return poll(true); } // the chat was cleared: start again
     reset = j.reset;
-    var got = j.messages || [];
-    if (!got.length) return;
-    var added = 0;
+    var got = j.messages || [], added = 0, theirs = false;
     for (var i = 0; i < got.length; i++) {
       if (got[i].id <= last) continue; // a send and the timer can both be in flight: skip what is already shown
-      msgs.push(got[i]); added++;
+      msgs.push(got[i]); added++; if (got[i].from !== 'child') theirs = true;
       if (!first && document.hidden && got[i].from !== 'child') hiddenNew++;
     }
-    if (!added) return;
-    msgs = msgs.slice(-50); last = msgs[msgs.length - 1].id;
-    draw(); tabTitle();
+    if (added) { msgs = msgs.slice(-50); last = msgs[msgs.length - 1].id; draw(); tabTitle(); if (theirs && !first) cheer(); }
+    if (then) then();
   }, function () {});
 }
 function send(text) {
@@ -83,10 +99,14 @@ function send(text) {
     if (r.status === 429) { err.textContent = 'Wait a moment, then try again.'; return; }
     if (!r.ok) { err.textContent = 'That did not send. Try again.'; return; }
     if (!text) el.value = '';
-    poll(false);
+    poll(false, function () { sentFx(t); });
   }, function () { err.textContent = 'No connection. Try again.'; });
 }
 (function init() {
+  fetch('/api/pet?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (p) { // her own pet keeps her company
+    if (!p.stage) return;
+    document.getElementById('pet').innerHTML = PetArt.svg(p.stage, 'idle', p.egg_color, { worn: p.worn }); document.getElementById('pet').className = 'idle';
+  }).catch(function () {});
   fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
     if (c.chat_presets && c.chat_presets.length) PRESETS = c.chat_presets;
   }, function () {}).then(function () {

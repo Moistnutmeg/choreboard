@@ -108,6 +108,11 @@ html, body {
 .chore-emoji { font-size: 80px; line-height: 1; margin-bottom: 14px; }
 .chore-name  { font-size: 20px; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; max-width: 100%; }
 .stamp { position: absolute; top: 10px; right: 12px; width: 38px; height: 34px; opacity: 0; -webkit-transform: scale(0.3); transform: scale(0.3); transition: opacity 0.15s, transform 0.2s; }
+/* a job just ticked: its picture hops */
+.chore.just .chore-emoji { -webkit-animation: hop2 0.6s steps(6, end); animation: hop2 0.6s steps(6, end); }
+@-webkit-keyframes hop2 { 0%{-webkit-transform:translateY(0) scale(1)} 35%{-webkit-transform:translateY(-16px) scale(1.12)} 70%{-webkit-transform:translateY(3px) scale(0.96)} 100%{-webkit-transform:translateY(0) scale(1)} }
+@keyframes hop2 { 0%{transform:translateY(0) scale(1)} 35%{transform:translateY(-16px) scale(1.12)} 70%{transform:translateY(3px) scale(0.96)} 100%{transform:translateY(0) scale(1)} }
+.fx { position: absolute; left: 0; top: 0; pointer-events: none; image-rendering: pixelated; z-index: 4; border-radius: 18px; }
 .chore.done .stamp { opacity: 1; -webkit-transform: scale(1); transform: scale(1); }
 
 .reward {
@@ -135,6 +140,10 @@ html, body {
   padding: 20px; text-align: center;
 }
 .complete.show { display: flex; }
+.complete { position: relative; overflow: hidden; }
+.complete > * { position: relative; z-index: 2; }
+.complete > .fx { position: absolute; z-index: 1; } /* confetti falls behind the words */
+.complete .big-emoji { -webkit-animation: bob 0.8s steps(1, end) infinite; animation: bob 0.8s steps(1, end) infinite; }
 .big-emoji { font-size: 64px; line-height: 1; margin-bottom: 12px; }
 .congrats  { font-size: 40px; font-weight: 700; letter-spacing: -0.8px; }
 .won-label { font-size: 20px; color: var(--muted); margin-top: 14px; font-weight: 400; }
@@ -168,16 +177,20 @@ html, body {
 .lcd {
   position: relative;
   width: 100%; height: 252px;
-  background: #eaf7fc;
+  background: #dff3fc;
   border: 4px solid var(--navy); border-radius: 18px;
-  box-shadow: inset 0 0 0 4px #cfeaf7;
   overflow: hidden;
   display: flex; align-items: flex-end; justify-content: center;
   padding-bottom: 14px;
   cursor: pointer;
 }
-.ground { position: absolute; left: 12px; right: 12px; bottom: 10px; height: 4px; background: repeating-linear-gradient(90deg, var(--navy) 0, var(--navy) 8px, transparent 8px, transparent 14px); opacity: 0.35; }
-.pet { width: 216px; height: 216px; position: relative; }
+.scene, .scene svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.cloud { position: absolute; left: 0; width: 60px; height: 20px; opacity: 0.9; -webkit-animation: drift 48s steps(96, end) infinite; animation: drift 48s steps(96, end) infinite; }
+.cloud svg { width: 100%; height: 100%; display: block; }
+.cloud.two { width: 36px; height: 12px; -webkit-animation-duration: 70s; animation-duration: 70s; -webkit-animation-delay: -40s; animation-delay: -40s; }
+@-webkit-keyframes drift { 0%{-webkit-transform:translateX(-64px)} 100%{-webkit-transform:translateX(240px)} }
+@keyframes drift { 0%{transform:translateX(-64px)} 100%{transform:translateX(240px)} }
+.pet { width: 160px; height: 160px; position: relative; }
 .pet svg { width: 100%; height: 100%; display: block; }
 .zzz { position: absolute; top: 14px; right: 20px; font-size: 24px; font-weight: 700; color: var(--navy); display: none; }
 .pet.sleep ~ .zzz { display: block; -webkit-animation: zzz 2.4s steps(4) infinite; animation: zzz 2.4s steps(4) infinite; }
@@ -211,6 +224,9 @@ html, body {
 .dots { display: flex; justify-content: center; flex-wrap: wrap; }
 .dot { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--navy); background: #fff; margin: 3px 4px; transition: background 0.2s; }
 .dot.on { background: var(--pink); }
+.dot.new, .pip.new { -webkit-animation: popin 0.5s steps(5, end); animation: popin 0.5s steps(5, end); }
+@-webkit-keyframes popin { 0%{-webkit-transform:scale(0.3)} 50%{-webkit-transform:scale(1.5)} 100%{-webkit-transform:scale(1)} }
+@keyframes popin { 0%{transform:scale(0.3)} 50%{transform:scale(1.5)} 100%{transform:scale(1)} }
 .count { font-size: 20px; font-weight: 700; }
 .chip {
   background: #fff; border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy);
@@ -228,7 +244,7 @@ html, body {
   margin-bottom: 7px; overflow: hidden; background: #cfeaf7;
 }
 .room-art svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-.rpet { position: absolute; width: 260px; height: 260px; cursor: pointer; }
+.rpet { position: absolute; width: 260px; height: 260px; cursor: pointer; -webkit-transition: left 1.6s steps(12, end); transition: left 1.6s steps(12, end); }
 .poop { position: absolute; width: 44px; height: 44px; cursor: pointer; }
 .poop svg { width: 100%; height: 100%; display: block; }
 .poop.gone { -webkit-animation: poof 0.4s steps(4, end) forwards; animation: poof 0.4s steps(4, end) forwards; }
@@ -269,7 +285,7 @@ html, body {
 .sheet { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: rgba(31,58,90,0.6); z-index: 800; align-items: flex-start; justify-content: center; padding-top: 28px; }
 .sheet.on { display: flex; }
 .card { background: #fff; border: 3px solid var(--navy); border-radius: 26px; box-shadow: 0 7px 0 var(--navy); padding: 22px 28px 24px; max-width: 900px; text-align: center; }
-.card { min-width: 420px; }
+.card { min-width: 420px; position: relative; overflow: hidden; }
 .card h2 { font-size: 32px; font-weight: 700; line-height: 1.15; }
 .card p { font-size: 20px; line-height: 1.3; margin-top: 10px; color: var(--muted); }
 .card .pbtn { flex: none; margin: 20px 6px 0; padding: 12px 30px; }
@@ -294,6 +310,9 @@ html, body {
 .tool { position: relative; }
 .tool .dot { display: none; position: absolute; width: auto; margin: 0; top: -8px; right: -8px; min-width: 24px; height: 24px; padding: 0 5px; border: 3px solid var(--navy); border-radius: 12px; background: var(--pink); color: var(--navy); font-size: 13px; font-weight: 700; line-height: 18px; }
 .tool .dot.on { display: block; }
+.tool.ring { -webkit-animation: ring 3s steps(1, end) infinite; animation: ring 3s steps(1, end) infinite; }
+@-webkit-keyframes ring { 0%,40%{-webkit-transform:rotate(0)} 5%,15%,25%{-webkit-transform:rotate(-8deg)} 10%,20%,30%{-webkit-transform:rotate(8deg)} 35%,100%{-webkit-transform:rotate(0)} }
+@keyframes ring { 0%,40%{transform:rotate(0)} 5%,15%,25%{transform:rotate(-8deg)} 10%,20%,30%{transform:rotate(8deg)} 35%,100%{transform:rotate(0)} }
 .chat-log { height: 190px; overflow-y: auto; -webkit-overflow-scrolling: touch; text-align: left; background: #eaf7fc; border: 3px solid var(--navy); border-radius: 16px; padding: 10px 12px; -webkit-user-select: text; user-select: text; }
 .chat-log .none { color: var(--muted); font-size: 18px; text-align: center; margin-top: 70px; }
 .bub { display: table; max-width: 78%; margin: 0 0 8px; padding: 7px 12px; border: 3px solid var(--navy); border-radius: 16px; font-size: 20px; line-height: 1.25; word-wrap: break-word; }
@@ -312,25 +331,25 @@ html, body {
 .flash { -webkit-animation: flash 0.5s steps(2, end); animation: flash 0.5s steps(2, end); }
 @-webkit-keyframes flash { 0%{background:#fff} 100%{background:rgba(31,58,90,0.6)} }
 @keyframes flash { 0%{background:#fff} 100%{background:rgba(31,58,90,0.6)} }
-.toast { position: fixed; left: 50%; top: 22px; margin-left: -190px; width: 380px; z-index: 700; background: var(--pink); color: var(--navy); border: 3px solid var(--navy); border-radius: 18px; box-shadow: 0 5px 0 var(--navy); padding: 10px 16px; text-align: center; font-size: 20px; font-weight: 700; display: none; }
+.toast { position: fixed; left: 50%; top: 22px; margin-left: -190px; width: 380px; z-index: 700; background: var(--pink); color: var(--navy); border: 3px solid var(--navy); border-radius: 18px; box-shadow: 0 5px 0 var(--navy); padding: 10px 16px; text-align: center; font-size: 20px; font-weight: 700; display: none; pointer-events: none; } /* it stays in place after fading, so it must never catch a tap meant for the tabs under it */
 .toast.on { display: block; -webkit-animation: rise2 2.6s steps(10, end) forwards; animation: rise2 2.6s steps(10, end) forwards; }
 @-webkit-keyframes rise2 { 0%{opacity:0;-webkit-transform:translateY(-20px)} 12%{opacity:1;-webkit-transform:translateY(0)} 85%{opacity:1} 100%{opacity:0} }
 @keyframes rise2 { 0%{opacity:0;transform:translateY(-20px)} 12%{opacity:1;transform:translateY(0)} 85%{opacity:1} 100%{opacity:0} }
 
 .loading { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--sky); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--muted); z-index: 999; }
 
-@-webkit-keyframes pop { 0%{opacity:0;-webkit-transform:scale(0) rotate(0deg) translate(var(--tx),var(--ty))} 45%{opacity:1;-webkit-transform:scale(1.3) rotate(150deg) translate(var(--tx),var(--ty))} 100%{opacity:0;-webkit-transform:scale(0.4) rotate(310deg) translate(var(--tx),var(--ty))} }
-@keyframes pop { 0%{opacity:0;transform:scale(0) rotate(0deg) translate(var(--tx),var(--ty))} 45%{opacity:1;transform:scale(1.3) rotate(150deg) translate(var(--tx),var(--ty))} 100%{opacity:0;transform:scale(0.4) rotate(310deg) translate(var(--tx),var(--ty))} }
-.spark { position: fixed; pointer-events: none; font-size: 24px; z-index: 950; -webkit-animation: pop 0.75s ease-out forwards; animation: pop 0.75s ease-out forwards; }
-
 @media (prefers-reduced-motion: reduce) {
-  .pet, .pet ~ .zzz, .bed .zzz, .heart, .gain, .spark, .toy, .poop, .flash, .toast { -webkit-animation: none !important; animation: none !important; }
+  .pet, .pet ~ .zzz, .bed .zzz, .heart, .gain, .toy, .poop, .flash, .toast, .cloud, .star, .dot, .pip, .tool, .chore-emoji, .big-emoji { -webkit-animation: none !important; animation: none !important; }
 }
 
 /* BLACKOUT */
 .blackout { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; -webkit-flex-direction: column; flex-direction: column; align-items: center; justify-content: center; }
 .blackout.active { display: -webkit-flex; display: flex; }
 /* everything on this screen stays dim: it is a bedroom at night */
+.star { position: absolute; width: 4px; height: 4px; background: #3a5576; -webkit-animation: twinkle 7s steps(6, end) infinite; animation: twinkle 7s steps(6, end) infinite; }
+@-webkit-keyframes twinkle { 0%,100%{opacity:0.9} 50%{opacity:0.15} }
+@keyframes twinkle { 0%,100%{opacity:0.9} 50%{opacity:0.15} }
+.clock, .bed, .wake-btn { position: relative; }
 .clock { font-size: 80px; font-weight: 700; letter-spacing: -2px; color: #4a6a90; line-height: 1; margin-bottom: 22px; }
 .clock small { font-size: 24px; letter-spacing: 0; margin-left: 10px; color: #35506f; }
 .bed { position: relative; width: 480px; height: 315px; }
@@ -343,6 +362,7 @@ html, body {
 <body>
 
 <div class="blackout" id="blackout">
+  <div id="stars"></div>
   <div class="clock" id="clock"></div>
   <div class="bed"><div id="bed-art"></div><div class="zzz">z z</div></div>
   <button class="wake-btn" onclick="sleepOff()">Wake</button>
@@ -362,7 +382,7 @@ html, body {
       <div class="tab" id="tab-weekly" onclick="switchTab('weekly')">📅 Weekly<small>starts again Friday</small></div>
       <div class="tab" id="tab-pet" onclick="switchTab('pet')">🐣 Pet<small id="pet-tab-sub">Egg</small></div>
     </div>
-    <button class="tool" onclick="openChat()" aria-label="Messages">💬<span class="dot" id="chat-dot"></span></button>
+    <button class="tool" id="b-chat" onclick="openChat()" aria-label="Messages">💬<span class="dot" id="chat-dot"></span></button>
     <button class="tool" onclick="sleepOn()" aria-label="Screen off">🌙</button>
     <button class="tool" onclick="window.location.reload(true)" aria-label="Refresh">🔄</button>
   </div>
@@ -370,12 +390,12 @@ html, body {
   <div class="content" id="chores-view">
     <div class="left">
       <div class="chore-grid" id="chore-grid"></div>
-      <div class="complete" id="complete">
+      <div class="complete" id="complete" onclick="party(event)">
         <div class="big-emoji">🎉</div>
         <div class="congrats" id="congrats-name">You did it!</div>
         <div class="won-label">You earned</div>
         <div class="reward-won" id="reward-won"></div>
-        <button class="reset-btn" onclick="manualReset()">Start again</button>
+        <button class="reset-btn" onclick="event.stopPropagation();manualReset()">Start again</button>
       </div>
       <div class="reward" id="reward-strip">Finish all <span id="total-n">6</span> to win: <span id="reward-display"></span></div>
     </div>
@@ -383,7 +403,9 @@ html, body {
     <div class="device">
       <div class="speech" id="speech">Zzz… wake me with a job!</div>
       <div class="lcd" id="lcd-dev" onclick="petTap('dev')">
-        <div class="ground"></div>
+        <div class="scene" id="scene"></div>
+        <div class="cloud" style="top:44px" id="cloud1"></div>
+        <div class="cloud two" style="top:14px" id="cloud2"></div>
         <div class="pet sleep" id="pet"></div>
         <div class="zzz">z z</div>
       </div>
@@ -424,6 +446,7 @@ html, body {
 </div>
 
 <script src="/static/pet-art.js?v={{ ts }}"></script>
+<script src="/static/board-fx.js?v={{ ts }}"></script>
 <script>
 // iOS Safari: 100vh is taller than the visible screen, so the bottom gets cut off. Size to what is really visible.
 function fitApp(){document.getElementById('app').style.height=window.innerHeight+'px';layoutRoom();}
@@ -483,7 +506,7 @@ function rollover(){
   shownKeys=k;keys();render();reported=false;loadPet();
   return true;
 }
-setInterval(function(){if(!document.hidden)rollover();},60000);
+setInterval(function(){if(!document.hidden&&!rollover()&&config)drawScene(getDoneArr().length,total());},60000); // the sky behind the pet also turns to evening here
 function reportProgress(){
   if(!config)return;
   var k=keys();
@@ -593,6 +616,30 @@ function sleepOff(){
   if(!rollover())loadPet();
 }
 
+/* ── Effects: each one stays inside the box it belongs to ── */
+var LOVE={kinds:['heart'],colours:['#ff8fb1','#ff8fb1','#cdb8f2','#ffb38a'],n:12,speed:42,gravity:-14,lift:14,sway:8,life:1.5};
+function fxAt(host,el,o){var m=BoardFx.middle(host,el);BoardFx.burst(host,m[0],m[1],o);}
+function starBurst(el){BoardFx.burst(el,el.clientWidth/2,el.clientHeight*0.4,{kinds:['star','heart','plus','bit','plus','bit'],n:16,speed:58,gravity:70,lift:12,life:1});}
+function party(e){ // tapping the all-done card sets off more, right where the finger is
+  var box=document.getElementById('complete'),r=box.getBoundingClientRect();
+  BoardFx.burst(box,e.clientX-r.left,e.clientY-r.top,{kinds:['star','heart','bit','strip','plus','bit'],n:18,speed:75,gravity:75,lift:20,life:1.3});
+}
+function roomFx(x,y,o){var p=unitPos(x,y),box=document.getElementById('room');BoardFx.burst(box,p.left,box.clientHeight-p.bottom,o);}
+function evening(){var h=new Date().getHours();return h>=18||h<6;}
+var sceneKey='';
+function drawScene(n,N){ // the sky behind the pet: one more rainbow stripe for each job done
+  var stripes=n>=N?6:Math.min(5,Math.floor(n/N*6)),k=stripes+'|'+evening();
+  if(k===sceneKey)return;
+  sceneKey=k;document.getElementById('scene').innerHTML=PetArt.sceneSvg(stripes,evening());
+}
+(function(){
+  document.getElementById('cloud1').innerHTML=document.getElementById('cloud2').innerHTML=PetArt.cloudSvg();
+  // stars for the moon screen, kept to the edges so none sits behind the clock or the bed
+  var h='',i,at=[[6,12],[14,34],[9,62],[17,82],[4,88],[23,8],[31,14],[69,10],[77,18],[86,9],[94,26],[83,42],[91,58],[80,74],[95,86],[12,48]];
+  for(i=0;i<at.length;i++)h+='<div class="star" style="left:'+at[i][0]+'%;top:'+at[i][1]+'%;-webkit-animation-delay:-'+(i*1.7)+'s;animation-delay:-'+(i*1.7)+'s"></div>';
+  document.getElementById('stars').innerHTML=h;
+})();
+
 /* ── Chart handheld ── */
 function stateFor(n,N){return n===0?'sleep':n>=N?'dance':n*2>=N?'happy':'idle';}
 function speechFor(n,N){
@@ -612,13 +659,20 @@ function chipText(){
   if(pet.maxed)return STAGE_LABEL[pet.stage]+', fully grown';
   return STAGE_LABEL[pet.stage]+', level '+pet.level;
 }
+var dotsKey='',dotsTab='',dotsN=0;
 function updatePet(n){
   var N=total();
   showPet('dev',stateFor(n,N));
   document.getElementById('speech').textContent=speechFor(n,N);
   document.getElementById('count').textContent=n+' of '+N;
-  var dots='';for(var i=0;i<N;i++){dots+='<div class="dot'+(i<n?' on':'')+'"></div>';}
-  document.getElementById('dots').innerHTML=dots;
+  drawScene(n,N);
+  var k=activeTab+n+'/'+N;
+  if(k!==dotsKey){ // redraw only on a change, or the reply from the server would cut the new dot's pop short
+    var grew=dotsTab===activeTab&&n>dotsN,dots='';
+    for(var i=0;i<N;i++){dots+='<div class="dot'+(i<n?' on':'')+(grew&&i===n-1?' new':'')+'"></div>';}
+    document.getElementById('dots').innerHTML=dots;
+    dotsKey=k;dotsTab=activeTab;dotsN=n;
+  }
   document.getElementById('chip').textContent=chipText();
 }
 
@@ -628,9 +682,16 @@ function unitPos(x,y){ // a point on the 64x48 room grid, as pixels from the roo
   var box=document.getElementById('room'),w=box.clientWidth,h=box.clientHeight,s=Math.max(w/64,h/48);
   return {left:(w-64*s)/2+x*s,bottom:(48-y)*s,s:s};
 }
+var petX=32; // where the pet stands on the room grid
+function walkTo(x){petX=pet&&pet.poops>0?Math.min(x,32):x;layoutRoom();} // never in front of a poop: it has to stay tappable
+setInterval(function(){ // a little stroll, only while the room is on screen and nothing else is going on
+  if(!onPet||!pet||pet.stage==='egg'||document.hidden||blackoutOn()||sheetOpen()||reducedMotion()||Date.now()<forced.until)return;
+  walkTo([24,28,32,36,40][Math.floor(Math.random()*5)]);
+},6000);
 function layoutRoom(){
   if(!onPet)return;
-  var el=document.getElementById('rpet'),p=unitPos(32,42);
+  if(pet&&(pet.stage==='egg'||(pet.poops>0&&petX>32)))petX=32;
+  var el=document.getElementById('rpet'),p=unitPos(petX,42);
   el.style.left=Math.round(p.left-130)+'px';el.style.bottom=Math.round(p.bottom)+'px';
   var ps=document.getElementById('poops').children,xs=[48,53,58];
   for(var i=0;i<ps.length;i++){var q=unitPos(xs[i],45);ps[i].style.left=Math.round(q.left)+'px';ps[i].style.bottom=Math.round(q.bottom)+'px';}
@@ -643,9 +704,13 @@ function roomMood(){
   return n>=N?'dance':n*2>=N?'happy':'idle';
 }
 function mood(state,ms){forced={state:state,until:Date.now()+ms};refreshPetUI();setTimeout(refreshPetUI,ms+50);}
+var pipsKey='',pipsOn=-1,pipsAt='';
 function pipsHtml(){
   var on=pet.maxed?10:Math.min(9,Math.ceil(pet.frac*10-0.0001)),h='';
-  for(var i=0;i<10;i++){h+='<div class="pip'+(i<on?' on':'')+'"></div>';}
+  var at=pet.stage+pet.level,first=at===pipsAt?pipsOn:-1;
+  if(first===on)return pipsKey;
+  for(var i=0;i<10;i++){h+='<div class="pip'+(i<on?' on':'')+(first>=0&&i>=first&&i<on?' new':'')+'"></div>';}
+  pipsAt=at;pipsOn=on;
   return h;
 }
 function pvSpeech(){
@@ -658,14 +723,14 @@ function pvSpeech(){
 }
 function renderPetTab(){
   var egg=petStage()==='egg';
-  var art=PetArt.roomSvg(pet?pet.unlocked:[]),key=art.length+':'+(pet?pet.unlocked.join(','):'');
+  var art=PetArt.roomSvg(pet?pet.unlocked:[],evening()),key=evening()+':'+(pet?pet.unlocked.join(','):'');
   if(key!==roomKey){roomKey=key;document.getElementById('room-art').innerHTML=art;}
   showPet('room',roomMood());
   document.getElementById('pv-speech').textContent=pvSpeech();
   if(!pet){return;}
   document.getElementById('pv-name').textContent=pet.name||(egg?'My egg':'My pet');
   document.getElementById('pv-stage').textContent=egg?'Egg':(pet.maxed?STAGE_LABEL[pet.stage]+', fully grown':STAGE_LABEL[pet.stage]+', level '+pet.level+' of '+pet.levels);
-  document.getElementById('pv-pips').innerHTML=pipsHtml();
+  var ph=pipsHtml();if(ph!==pipsKey){pipsKey=ph;document.getElementById('pv-pips').innerHTML=ph;}
   var meta;
   if(egg)meta=pet.xp_to_next+' XP until I hatch';
   else if(pet.maxed)meta='Fully grown!';
@@ -694,6 +759,7 @@ function renderPoops(){
 function cleanPoop(el){
   if(el.className.indexOf('gone')!==-1)return;
   el.className='poop gone';
+  fxAt(document.getElementById('room'),el,{kinds:['bubble'],colours:['#bfe2f5','#dff3fc','#ffd0df'],n:9,speed:30,gravity:-16,lift:10,sway:8,life:1.5});
   var k=keys();
   petReq('POST','/api/pet/care',{action:'clean',day:k.day},function(j){
     if(!j){poopKey=-1;renderPoops();layoutRoom();return;} // failed: put the poop back
@@ -712,7 +778,8 @@ function doSnack(){
   var k=keys();
   petReq('POST','/api/pet/care',{action:'feed',day:k.day},function(j){
     if(!j)return;
-    toy('drop',PetArt.snackSvg(),9,42);mood('happy',2200);
+    toy('drop',PetArt.snackSvg(),9,42);mood('happy',2200);walkTo(24);
+    setTimeout(function(){roomFx(11,40,{kinds:['bit','plus','heart'],colours:['#ffd36b','#ffb38a','#ff8fb1'],n:12,speed:36,gravity:70,lift:16,life:1.1});},900);
     if(j.gained)floatText('room','+'+j.gained+' XP',280);
   });
 }
@@ -721,7 +788,8 @@ function doPlay(){
   var k=keys();
   petReq('POST','/api/pet/care',{action:'play',day:k.day},function(j){
     if(!j)return;
-    toy('roll',PetArt.ballSvg(),16,45,30);mood('dance',2200);
+    toy('roll',PetArt.ballSvg(),16,45,30);mood('dance',2200);walkTo(38);
+    setTimeout(function(){fxAt(document.getElementById('room'),document.getElementById('rpet'),LOVE);},1500);
     if(j.gained)floatText('room','+'+j.gained+' XP',280);
   });
 }
@@ -828,6 +896,7 @@ function runCeremony(){
   if(!evolved){
     toast('Level up! '+STAGE_LABEL[pet.stage]+' level '+pet.level);
     mood('dance',2500);
+    BoardFx.rain(document.getElementById(onPet?'room':'lcd-dev'),2200,{kinds:['star','plus','plus']});
     return;
   }
   var to=pet.stage,col=pet.egg_color,fromName=PetArt.STAGE_NAMES[from];
@@ -842,7 +911,9 @@ function runCeremony(){
     document.getElementById('cer-title').style.visibility='visible';
     document.getElementById('cer-sub').style.visibility='visible';
     document.getElementById('cer-btn').style.visibility='visible';
-    for(var i=0;i<4;i++){(function(i){setTimeout(function(){spawnSparks(art);},i*250);})(i);}
+    var cardEl=document.getElementById('card');
+    BoardFx.rain(cardEl,3500);
+    for(var i=0;i<3;i++)setTimeout(function(){if(document.getElementById('cer-art')===art)fxAt(cardEl,art,{kinds:['star','heart','plus'],n:12,speed:70,life:1.1});},i*350);
   }
   var steps=from===0
     ? [[0,0],[0,1],[0,1],[0,2],[0,2],[0,2]].map(function(f){return function(){frame('egg',f[1],false);};})
@@ -939,35 +1010,20 @@ function toggleChore(i,card){
   if(at!==-1){
     var nd=done.filter(function(x){return x!==i;});
     if(activeTab==='daily')dDone=nd;else wDone=nd;
-    card.classList.remove('done');
+    card.classList.remove('done');card.classList.remove('just');
     saveDone(activeTab,nd);
     updatePet(nd.length);
   } else {
     done.push(i);
     if(activeTab==='daily')dDone=done;else wDone=done;
-    card.classList.add('done');
-    spawnSparks(card);
+    card.classList.add('done');card.classList.add('just');
+    starBurst(card);
     saveDone(activeTab,done);
     updatePet(done.length);
     if(done.length<N){var el=document.getElementById('pet');var keep=el.className;el.className='pet cheer';setTimeout(function(){el.className=keep;},800);}
-    if(done.length>=N){setTimeout(render,700);}
+    if(done.length>=N){setTimeout(function(){render();if(getDoneArr().length>=total())BoardFx.rain(document.getElementById('complete'),6000);},700);}
   }
   reportProgress();
-}
-
-var SPARKS=['✨','⭐','🌟','💫','🎉'];
-function spawnSparks(el){
-  var r=el.getBoundingClientRect();
-  var cx=r.left+r.width/2,cy=r.top+r.height/2;
-  SPARKS.forEach(function(s,i){
-    var sp=document.createElement('div');
-    sp.className='spark';
-    var tx=Math.round((Math.random()-0.5)*120),ty=Math.round((Math.random()-0.5)*120);
-    sp.style.cssText='left:'+Math.round(cx)+'px;top:'+Math.round(cy)+'px;--tx:'+tx+'px;--ty:'+ty+'px;animation-delay:'+(i*75)+'ms;-webkit-animation-delay:'+(i*75)+'ms';
-    sp.textContent=s;
-    document.body.appendChild(sp);
-    setTimeout(function(){sp.remove();},950);
-  });
 }
 
 function manualReset(){
@@ -984,6 +1040,7 @@ function chatUnread(){var n=0;for(var i=0;i<chatMsgs.length;i++){if(chatMsgs[i].
 function chatBadge(){
   var n=chatUnread(),d=document.getElementById('chat-dot');
   d.textContent=n>9?'9+':n;d.className='dot'+(n?' on':'');
+  document.getElementById('b-chat').className='tool'+(n?' ring':'');
 }
 function chatOpenNow(){return !!document.getElementById('chat-log');}
 function chatDraw(){
@@ -1033,6 +1090,10 @@ function chatTyping(on){ // the iPad keyboard covers the lower half: while typin
   var go=function(){var c=document.getElementById('card');if(c)c.className=on?'card typing':'card';var b=document.getElementById('chat-log');if(b)b.scrollTop=b.scrollHeight;};
   if(on)go();else typingT=setTimeout(go,400);
 }
+function chatFx(t){ // a sent message gets hearts if it is a loving one, stars if not
+  var c=document.getElementById('card');if(!c||!document.getElementById('chat-log'))return;
+  BoardFx.burst(c,c.clientWidth*0.72,170,/love|❤|💕|xx/i.test(t)?LOVE:{kinds:['star','plus','plus'],n:9,speed:40,life:0.9});
+}
 function chatSend(text){
   var el=document.getElementById('chat-in'),t=(text||(el?el.value:'')||'').replace(/^\s+|\s+$/g,'');
   if(!t)return;
@@ -1041,6 +1102,7 @@ function chatSend(text){
     if(r.status===429){if(err)err.textContent='Wait a moment, then try again.';return;}
     if(!r.ok){if(err)err.textContent='That did not send. Try again.';return;}
     if(el&&!text)el.value='';
+    chatFx(t);
     chatPoll();
   },function(){if(err)err.textContent='No connection. Try again.';});
 }

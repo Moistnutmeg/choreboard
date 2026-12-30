@@ -1,215 +1,166 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="yellow" data-family>
 <head>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="apple-touch-icon" href="/static/touch.png?v=2">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#2c2c2c">
+<meta name="theme-color" content="#3f3f3f">
 <title>Chore chart admin</title>
+<link rel="stylesheet" href="/static/kit/kit.css">
+<script src="/static/kit/kit.js"></script>
 <style>
-@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('/static/fonts/JetBrainsMono-Regular.ttf') format('truetype'); }
-@font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-style: normal; font-display: swap; src: url('/static/fonts/JetBrainsMono-Bold.ttf') format('truetype'); }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  color-scheme: dark;
-  /* MoistGrey, the house theme. Variable names are kept from the old light-blue file so the rules below did not change. */
-  --sky:    #2c2c2c;   /* page */
-  --sky2:   #3a3a3a;   /* card header */
-  --shell:  #a3a4a8;   /* buttons */
-  --navy:   #5c5d61;   /* borders and shadows */
-  --text:   #c8c8c4;
-  --muted:  #a8a8a0;
-  --pink:   #4a4b4f;   /* the "weekly" badge */
-  --pink-d: #e0e0dc;   /* focus ring */
-  --card:   #333333;
-  --field:  #262626;
-  --ink:    #1f1f1f;   /* text on the light-grey buttons */
-}
-body { background: var(--sky); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; color: var(--text); min-height: 100vh; }
+/* The house look comes from kit.css (square tiles, themes). --k is the colour of one kind of thing: only Rainbow sets it apart from the theme's one colour. */
+.page { max-width: 1120px; }
+[data-theme=rainbow] #t-name   { --k: var(--c1); }
+[data-theme=rainbow] #t-pet    { --k: var(--c2); }
+[data-theme=rainbow] #t-daily  { --k: var(--c5); }
+[data-theme=rainbow] #t-weekly { --k: var(--c4); }
+[data-theme=rainbow] #t-chat   { --k: var(--c6); }
 
-header {
-  background: var(--card);
-  border-bottom: 3px solid var(--navy);
-  padding: 14px 24px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  position: sticky; top: 0; z-index: 10;
-}
-.logo { font-size: 20px; font-weight: 400; }
-.save-all-btn {
-  background: var(--shell); border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy);
-  padding: 9px 22px; color: var(--ink); font-size: 14px; font-weight: 700;
-  cursor: pointer; font-family: inherit;
-}
-.save-all-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--navy); }
-.save-all-btn:focus-visible, .field-input:focus-visible, .em-inp:focus-visible, .cn-inp:focus-visible { outline: 3px solid var(--pink-d); outline-offset: 2px; }
+header { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-top: 10px; margin-top: -10px; }
+.bar h1 { flex: 0 1 300px; }
+.bar .btn { padding: 8px 14px; }
+.tools { display: flex; align-items: center; gap: 10px; }
+.tabs { display: flex; }
+.atab + .atab { margin-left: -2px; }
+.atab.on { background: var(--sel); border-color: var(--pop); color: var(--hot); position: relative; z-index: 1; }
 
-.toast {
-  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-  background: #1f1f1f; border: 2px solid var(--navy); color: #e0e0dc; padding: 10px 24px;
-  border-radius: 14px; font-size: 14px; font-weight: 400;
-  opacity: 0; transition: opacity 0.3s; z-index: 100; pointer-events: none;
-}
+.tile > h2 { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 15px; font-weight: 700; color: var(--k, var(--pop)); }
+.tile > h2 small { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--dim); text-align: right; }
+.tile > h2 small, .tile > h2 .btn { white-space: nowrap; }
+.tile > h2 .btn { padding: 3px 10px; font-size: 13px; font-weight: 400; }
+.in { padding: 14px 14px 16px; display: grid; gap: 14px; align-content: start; }
+#main-settings { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#main-settings[hidden], #main-chat[hidden], #save-btn[hidden] { display: none; }
+
+label, .label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--dim); }
+input, select { font: inherit; font-size: 16px; color: var(--text); background: var(--well); border: 2px solid var(--line2); border-radius: 0; padding: 9px 12px; width: 100%; min-width: 0; }
+input::placeholder { color: var(--dim); opacity: 1; }
+input:focus, select:focus { outline: 0; border-color: var(--k, var(--pop)); }
+.chore-list { display: grid; gap: 8px; }
+.chore-row { display: flex; align-items: center; gap: 8px; }
+.chore-num { flex: none; width: 1.2em; text-align: right; font-weight: 700; color: var(--k, var(--pop)); }
+.chore-row .em-inp { flex: none; width: 56px; padding: 6px 4px; font-size: 20px; text-align: center; }
+.preview { background: var(--well); border-left: 6px solid var(--k, var(--pop)); padding: 10px 12px 12px; }
+.preview-chores { display: flex; flex-wrap: wrap; gap: 6px; }
+.preview-chip { border: 2px solid var(--line); padding: 2px 8px; font-size: 13px; }
+
+.pet-row { display: flex; gap: 14px; align-items: center; }
+#pet-art { flex: none; width: 104px; height: 104px; padding: 4px; background: var(--well); border: 2px solid var(--line); }
+#pet-art svg { display: block; width: 100%; height: 100%; }
+#pet-art.hop svg { animation: hop .3s steps(1, end) 4; }
+@keyframes hop { 50% { transform: translateY(-8px); } }
+.pet-row > div:last-child { flex: 1; min-width: 0; }
+#pet-meter { margin-top: 8px; }
+#pet-meter i.on { background: var(--k, var(--pop)); }
+#pet-left { margin-top: 6px; font-size: 13px; color: var(--dim); }
+.send { display: flex; gap: 8px; }
+.send .btn { flex: none; }
+
+.achat-log { height: min(56vh, 520px); overflow-y: auto; background: var(--well); padding: 12px; }
+.achat-log .none { color: var(--dim); text-align: center; margin-top: 90px; }
+.abub { width: fit-content; max-width: 78%; margin-bottom: 10px; padding: 6px 12px 8px; border: 2px solid var(--line2); background: var(--panel); line-height: 1.35; overflow-wrap: anywhere; }
+.abub small { display: block; font-size: 12px; color: var(--k, var(--pop)); }
+.abub.par { margin-left: auto; background: var(--sel); border-color: var(--k, var(--pop)); }
+.abub.par small { color: var(--text); }
+#achat-from { flex: none; width: auto; }
+
+.toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--well); border: 2px solid var(--pop); color: var(--hot); padding: 8px 20px; opacity: 0; transition: opacity .2s; z-index: 100; pointer-events: none; white-space: nowrap; }
 .toast.show { opacity: 1; }
 
-main { max-width: 780px; margin: 0 auto; padding: 26px 16px 56px; display: flex; flex-direction: column; gap: 26px; }
-
-.card { background: var(--card); border-radius: 20px; border: 3px solid var(--navy); box-shadow: 0 6px 0 var(--navy); overflow: hidden; }
-.card-header { padding: 14px 20px; border-bottom: 3px solid var(--navy); background: var(--sky2); display: flex; align-items: center; gap: 12px; }
-.card-header h2 { font-size: 16px; font-weight: 700; }
-.card-header .badge { background: var(--field); border: 2px solid var(--navy); color: var(--text); font-size: 12px; font-weight: 400; padding: 3px 12px; border-radius: 20px; }
-.card-header .badge.weekly { background: var(--pink); }
-.card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
-
-.field-row { display: flex; flex-direction: column; gap: 6px; }
-.field-label { font-size: 14px; font-weight: 400; color: var(--muted); }
-.field-input, .em-inp, .cn-inp {
-  border: 2px solid var(--navy); border-radius: 12px;
-  color: var(--text); font-family: inherit; background: var(--field);
+@media (max-width: 760px) { #main-settings { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .bar { flex-wrap: wrap; gap: 10px; padding: 8px 10px; }
+  .bar h1 { flex: 0 1 200px; }
+  .bar .btn { padding: 9px 12px; }
+  .tools { display: contents; }
+  #theme { margin-left: auto; }
+  .tabs { order: 2; flex: 1; }
+  #save-btn { order: 3; }
+  .send.chat { flex-wrap: wrap; }
+  .send.chat input { flex: 1 0 60%; }
+  .send.chat .btn { flex: 1; }
+  .tile > h2 { gap: 8px; }
 }
-.field-input { width: 100%; padding: 10px 14px; font-size: 16px; }
-.field-input:focus, .em-inp:focus, .cn-inp:focus { border-color: var(--pink-d); outline: none; box-shadow: 0 0 0 3px var(--sky2); }
-
-.chore-list { display: flex; flex-direction: column; gap: 10px; }
-.chore-row { display: flex; align-items: center; gap: 8px; }
-.chore-num { font-size: 12px; font-weight: 400; color: var(--muted); width: 18px; flex-shrink: 0; text-align: right; }
-.em-inp { width: 56px; flex-shrink: 0; padding: 8px 4px; font-size: 20px; text-align: center; }
-.cn-inp { flex: 1; min-width: 0; padding: 10px 12px; font-size: 16px; font-weight: 400; }
-
-.preview-strip { background: var(--sky); border: 2px solid var(--navy); border-radius: 14px; padding: 12px 16px; }
-.preview-strip .plabel { font-size: 14px; color: var(--muted); font-weight: 400; }
-.preview-chores { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.preview-chip { background: var(--field); border: 2px solid var(--navy); border-radius: 20px; padding: 4px 12px; font-size: 14px; font-weight: 400; }
-
-.tabs { display: flex; gap: 10px; }
-.atab { background: var(--card); border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy); padding: 9px 20px; color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-.atab.on { color: var(--ink); background: var(--shell); transform: translateY(4px); box-shadow: 0 0 0 var(--navy); }
-.achat-log { height: 340px; overflow-y: auto; background: var(--sky); border: 2px solid var(--navy); border-radius: 14px; padding: 12px; }
-.achat-log .none { color: var(--muted); text-align: center; margin-top: 130px; }
-.abub { display: table; max-width: 75%; margin: 0 0 10px; padding: 8px 14px; border: 2px solid var(--navy); border-radius: 14px; font-size: 15px; line-height: 1.3; word-wrap: break-word; }
-.abub small { display: block; font-size: 11px; color: var(--muted); }
-.abub.kid { background: var(--field); }
-.abub.par { margin-left: auto; background: #4a4b4f; color: #e8e8e4; }
-.achat-send { display: flex; gap: 10px; }
-.achat-send select { border: 2px solid var(--navy); border-radius: 12px; padding: 10px 8px; font-family: inherit; font-size: 15px; background: var(--field); color: var(--text); }
-@media (max-width: 520px) {
-  header { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
-  .logo { width: 100%; font-size: 17px; }
-  .tabs { flex: 1; }
-  .atab, .save-all-btn { padding: 8px 14px; }
-}
+@media (prefers-reduced-motion: reduce) { #pet-art.hop svg { animation: none; } }
 </style>
 </head>
 <body>
 
 <div class="toast" id="toast">Saved</div>
 
+<div class="page">
 <header>
-  <div class="logo">Chore chart admin</div>
-  <div class="tabs">
-    <button class="atab on" id="atab-settings" onclick="showTab('settings')">Settings</button>
-    <button class="atab" id="atab-chat" onclick="showTab('chat')">Chat</button>
+  <div class="tile bar">
+    <h1><span class="logo" aria-hidden="true"></span><span class="sr">Chores admin</span></h1>
+    <div class="tools">
+      <div class="tabs">
+        <button class="btn atab on" id="atab-settings" onclick="showTab('settings')">Settings</button>
+        <button class="btn atab" id="atab-chat" onclick="showTab('chat')">Chat</button>
+      </div>
+      <button class="btn main" id="save-btn" onclick="saveAll()">Save changes</button>
+      <button class="btn" id="theme" type="button">theme</button>
+    </div>
   </div>
-  <button class="save-all-btn" id="save-btn" onclick="saveAll()">Save changes</button>
 </header>
 
 <main id="main-settings">
+  <section class="tile" id="t-name">
+    <h2>Name</h2>
+    <div class="in"><div><label for="child-name">Name shown on the chart</label><input id="child-name" type="text" maxlength="20" placeholder="e.g. Sam"></div></div>
+  </section>
 
-  <!-- NAME -->
-  <div class="card">
-    <div class="card-header">
-      <h2>Name</h2>
-    </div>
-    <div class="card-body">
-      <div class="field-row">
-        <label class="field-label" for="child-name">Name shown on the chart</label>
-        <input class="field-input" id="child-name" type="text" maxlength="20" placeholder="e.g. Sam">
+  <section class="tile" id="t-pet">
+    <h2>Pet</h2>
+    <div class="in">
+      <div class="pet-row">
+        <div id="pet-art" aria-hidden="true"></div>
+        <div><div id="pet-status">loading</div><div class="meter" id="pet-meter" aria-hidden="true"></div><div id="pet-left"></div></div>
       </div>
+      <div><label for="bonus-xp">Give bonus XP for extra effort (1 to 500)</label>
+        <div class="send"><input id="bonus-xp" type="number" min="1" max="500" inputmode="numeric" placeholder="e.g. 50"><button class="btn" onclick="giveBonus()">Give bonus XP</button></div></div>
     </div>
-  </div>
+  </section>
 
-  <!-- DAILY -->
-  <div class="card">
-    <div class="card-header">
-      <h2>Daily chores</h2>
-      <span class="badge">starts again every day</span>
+  <section class="tile" id="t-daily">
+    <h2>Daily chores<small>starts again every day</small></h2>
+    <div class="in">
+      <div><label for="daily-reward">Reward</label><input id="daily-reward" type="text" maxlength="40" placeholder="e.g. Ice cream"></div>
+      <div><div class="label">Chores</div><div class="chore-list" id="daily-chores"></div></div>
+      <div class="preview"><div class="label">Preview</div><div class="preview-chores" id="daily-preview-chips"></div></div>
     </div>
-    <div class="card-body">
-      <div class="field-row">
-        <label class="field-label" for="daily-reward">Daily reward</label>
-        <input class="field-input" id="daily-reward" type="text" maxlength="40" placeholder="e.g. Ice cream">
-      </div>
-      <div class="field-row">
-        <div class="field-label">Chores</div>
-        <div class="chore-list" id="daily-chores"></div>
-      </div>
-      <div class="preview-strip" id="daily-preview">
-        <div class="plabel">Preview</div>
-        <div class="preview-chores" id="daily-preview-chips"></div>
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <!-- WEEKLY -->
-  <div class="card">
-    <div class="card-header">
-      <h2>Weekly chores</h2>
-      <span class="badge weekly">starts again every Friday</span>
+  <section class="tile" id="t-weekly">
+    <h2>Weekly chores<small>starts again every Friday</small></h2>
+    <div class="in">
+      <div><label for="weekly-reward">Reward</label><input id="weekly-reward" type="text" maxlength="40" placeholder="e.g. Movie night"></div>
+      <div><div class="label">Chores</div><div class="chore-list" id="weekly-chores"></div></div>
+      <div class="preview"><div class="label">Preview</div><div class="preview-chores" id="weekly-preview-chips"></div></div>
     </div>
-    <div class="card-body">
-      <div class="field-row">
-        <label class="field-label" for="weekly-reward">Weekly reward</label>
-        <input class="field-input" id="weekly-reward" type="text" maxlength="40" placeholder="e.g. Movie night">
-      </div>
-      <div class="field-row">
-        <div class="field-label">Chores</div>
-        <div class="chore-list" id="weekly-chores"></div>
-      </div>
-      <div class="preview-strip">
-        <div class="plabel">Preview</div>
-        <div class="preview-chores" id="weekly-preview-chips"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PET -->
-  <div class="card">
-    <div class="card-header">
-      <h2>Pet</h2>
-      <span class="badge" id="pet-status">loading</span>
-    </div>
-    <div class="card-body">
-      <div class="field-row">
-        <label class="field-label" for="bonus-xp">Give bonus XP for extra effort (1 to 500)</label>
-        <input class="field-input" id="bonus-xp" type="number" min="1" max="500" inputmode="numeric" placeholder="e.g. 50">
-      </div>
-      <div><button class="save-all-btn" onclick="giveBonus()">Give bonus XP</button></div>
-    </div>
-  </div>
-
+  </section>
 </main>
 
-<main id="main-chat" style="display:none">
-  <div class="card">
-    <div class="card-header">
-      <h2>Chat with the chore board</h2>
-      <span class="badge" id="achat-status">loading</span>
-      <button class="save-all-btn" style="margin-left:auto" onclick="achatClear()">Clear chat</button>
-    </div>
-    <div class="card-body">
+<main id="main-chat" hidden>
+  <section class="tile" id="t-chat">
+    <h2>Chat with the chore board<small id="achat-status">loading</small><button class="btn" onclick="achatClear()">Clear chat</button></h2>
+    <div class="in">
       <div class="achat-log" id="achat-log"></div>
-      <div class="achat-send">
+      <div class="send chat">
         <select id="achat-from" aria-label="Sending as" onchange="try{localStorage.setItem('cb_admin_from',this.value)}catch(e){}">
           <option>Mum</option><option>Dad</option>
         </select>
-        <input class="field-input" id="achat-in" type="text" maxlength="200" autocomplete="off" placeholder="Message" onkeydown="if(event.key==='Enter')achatSend()">
-        <button class="save-all-btn" onclick="achatSend()">Send</button>
+        <input id="achat-in" type="text" maxlength="200" autocomplete="off" placeholder="Message" aria-label="Message" onkeydown="if(event.key==='Enter')achatSend()">
+        <button class="btn main" onclick="achatSend()">Send</button>
       </div>
     </div>
-  </div>
+  </section>
 </main>
+</div>
 
+<script src="/static/pet-art.js"></script>
 <script>
 let config = null;
 
@@ -227,8 +178,8 @@ function buildChoreList(containerId, chores, type) {
     row.className = 'chore-row';
     row.innerHTML =
       '<span class="chore-num">' + (i+1) + '</span>' +
-      '<input class="em-inp" id="' + type + '-em-' + i + '" type="text" maxlength="8" value="' + esc(c.emoji) + '" oninput="updatePreview(\'' + type + '\')">' +
-      '<input class="cn-inp" id="' + type + '-cn-' + i + '" type="text" maxlength="28" value="' + esc(c.name) + '" placeholder="Chore name" oninput="updatePreview(\'' + type + '\')">';
+      '<input class="em-inp" id="' + type + '-em-' + i + '" type="text" maxlength="8" aria-label="Picture for chore ' + (i+1) + '" value="' + esc(c.emoji) + '" oninput="updatePreview(\'' + type + '\')">' +
+      '<input class="cn-inp" id="' + type + '-cn-' + i + '" type="text" maxlength="28" value="' + esc(c.name) + '" placeholder="Chore name" aria-label="Chore ' + (i+1) + '" oninput="updatePreview(\'' + type + '\')">';
     el.appendChild(row);
   });
   updatePreview(type);
@@ -305,6 +256,11 @@ async function loadPet() {
     document.getElementById('pet-status').textContent = p.stage
       ? (p.name || 'Unnamed') + ': ' + STAGE[p.stage] + (p.stage === 'egg' ? '' : ', level ' + p.level) + ', ' + p.xp + ' XP'
       : 'unavailable';
+    if (!p.stage) return;
+    const on = p.maxed ? 10 : Math.min(9, Math.ceil(p.frac * 10 - 0.0001)); // the same ten steps as the pet's own page
+    document.getElementById('pet-art').innerHTML = PetArt.svg(p.stage, 'idle', p.egg_color, { worn: p.worn });
+    document.getElementById('pet-meter').innerHTML = Array.from({ length: 10 }, (_, i) => '<i' + (i < on ? ' class="on"' : '') + '></i>').join('');
+    document.getElementById('pet-left').textContent = p.maxed ? 'Fully grown' : p.xp_to_next + ' XP to ' + (p.stage === 'egg' ? 'hatch' : p.level >= p.levels ? 'grow up' : 'level ' + (p.level + 1));
   } catch (e) { document.getElementById('pet-status').textContent = 'unavailable'; }
 }
 async function giveBonus() {
@@ -318,13 +274,16 @@ async function giveBonus() {
   if (!res.ok) { showToast('Could not give XP'); return; }
   document.getElementById('bonus-xp').value = '';
   showToast('Gave ' + xp + ' XP');
+  const art = document.getElementById('pet-art');
+  art.classList.add('hop');
+  setTimeout(() => art.classList.remove('hop'), 1300);
   loadPet();
 }
 
 function showTab(name) {
-  document.getElementById('main-settings').style.display = name === 'settings' ? '' : 'none';
-  document.getElementById('main-chat').style.display = name === 'chat' ? '' : 'none';
-  document.getElementById('save-btn').style.display = name === 'settings' ? '' : 'none';
+  document.getElementById('main-settings').hidden = name !== 'settings';
+  document.getElementById('main-chat').hidden = name !== 'chat';
+  document.getElementById('save-btn').hidden = name !== 'settings';
   document.getElementById('atab-settings').classList.toggle('on', name === 'settings');
   document.getElementById('atab-chat').classList.toggle('on', name === 'chat');
   if (name === 'chat') achatLoad();
@@ -370,7 +329,7 @@ async function achatSend() {
 }
 try { const f = localStorage.getItem('cb_admin_from'); if (f) document.getElementById('achat-from').value = f; } catch (e) {}
 if (location.hash === '#chat') showTab('chat'); // /admin#chat opens on the Chat tab
-setInterval(() => { if (!document.hidden && document.getElementById('main-chat').style.display !== 'none') achatLoad(); }, 4000);
+setInterval(() => { if (!document.hidden && !document.getElementById('main-chat').hidden) achatLoad(); }, 4000);
 
 loadConfig();
 loadPet();

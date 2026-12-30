@@ -9,7 +9,8 @@ no cloud, no third party.
 
 Shown on an iPad mini in landscape. Each chore is a sticker that presses in and gets a heart stamp when
 it is done. A small pixel pet in a handheld frame mirrors the day's progress: asleep at zero chores,
-awake after the first, bouncing from halfway, dancing when everything is done. The pet is an original
+awake after the first, bouncing from halfway, dancing when everything is done. A rainbow behind it gains
+a stripe as the jobs get done, and small pixel effects mark each one. The pet is an original
 drawing, not a licensed character.
 
 The pet also grows. It starts as an egg in a colour the child picks, hatches after the first full day,
@@ -106,7 +107,8 @@ explicit about what would have to change first.
 | `templates/chart.html` | The kid-facing chart, completion state in localStorage |
 | `templates/admin.html` | Parent-facing config editor and chat tab |
 | `templates/chat.html` | The chat as its own page, `/chat` |
-| `static/` | Favicon, the bundled JetBrains Mono fonts and `pet-art.js` (all pixel art) |
+| `static/` | Favicon, the bundled JetBrains Mono fonts, `pet-art.js` (all pixel art), `board-fx.js` (the pixel effects) and `kit/` (the admin page's built theme files) |
+| `kit/` | Source of the admin page's theme menu and logo. `build.sh` needs my separate theme kit; the built files are committed, so the board runs without it |
 | `docs/screenshots/` | Screenshots used in this README |
 | `Dockerfile` | python:3.11-slim, Flask, port 8090, `/data` volume, copies `app.py`, `pet.py`, `chat.py`, `templates/` and `static/` |
 | `rebuild.sh` | Build, then restart the container. Reads an optional `chat.env` for the inbox token |

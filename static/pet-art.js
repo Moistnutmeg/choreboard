@@ -232,7 +232,7 @@ var PetArt = (function(){
   function snackSvg(){ return smallSvg(KIBBLE, {o:'#2b4c7e', y:'#ffd36b', z:'#e8a53a'}); }
 
   // ---- room: 64x48 grid. rects are [x, y, w, h, colour]. Decor appears as presents are unlocked. ----
-  function roomSvg(unlocked){
+  function roomSvg(unlocked, night){
     var has = function(id){ return unlocked && unlocked.indexOf(id) !== -1; };
     var R = [];
     R.push([0,0,64,34,'#cfeaf7']);                       // wall
@@ -241,8 +241,10 @@ var PetArt = (function(){
     for (x = 0; x < 64; x += 16){ R.push([x,38,1,10,'#e2c49c']); R.push([x+8,43,1,5,'#e2c49c']); }
     R.push([0,33,64,2,'#2b4c7e']);                       // skirting
     // window
-    R.push([24,6,16,14,'#2b4c7e'], [26,8,12,10,'#bfe2f5'], [31,8,2,10,'#2b4c7e'], [26,12,12,2,'#2b4c7e']);
-    R.push([27,9,3,2,'#ffffff'], [34,15,3,2,'#ffffff']); // glints
+    R.push([24,6,16,14,'#2b4c7e'], [26,8,12,10,night ? '#7fa9d6' : '#bfe2f5']);
+    if (night) R.push([34,9,3,3,'#ffe9a8'], [34,9,1,1,'#7fa9d6'], [27,9,1,1,'#ffffff'], [29,15,1,1,'#ffffff'], [36,16,1,1,'#ffffff']); // moon and stars
+    else R.push([34,9,3,3,'#ffd36b'], [27,15,3,2,'#ffffff']); // sun and a cloud
+    R.push([31,8,2,10,'#2b4c7e'], [26,12,12,2,'#2b4c7e']);
     R.push([23,20,18,2,'#2b4c7e']);                      // sill
     // food bowl (always there)
     R.push([6,40,10,4,'#2b4c7e'], [7,40,8,3,'#8fcdf0'], [7,40,8,1,'#bfe2f5'], [8,44,6,1,'#2b4c7e']);
@@ -256,8 +258,35 @@ var PetArt = (function(){
     return out + '</svg>';
   }
 
+  // ---- the sky behind the pet on the chart: 55x61 grid. The rainbow gains one stripe at a time, outside first. ----
+  var STRIPES = ['#ff9fb6','#ffc08f','#ffe08a','#a8e6c4','#8fcdf0','#cdb8f2'];
+  function sceneSvg(stripes, night){
+    var out = '<svg viewBox="0 0 55 61" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">', x, y, i, run;
+    function rect(a, b, w, h, f){ out += '<rect x="' + a + '" y="' + b + '" width="' + w + '" height="' + h + '" fill="' + f + '"/>'; }
+    rect(0, 0, 55, 61, night ? '#a5c8ea' : '#dff3fc');
+    if (night){
+      [[49,20],[41,5],[31,3],[22,6],[4,18],[52,33],[3,34]].forEach(function(p){ rect(p[0], p[1], 1, 1, '#ffffff'); });
+      rect(5, 3, 5, 7, '#ffe9a8'); rect(4, 4, 7, 5, '#ffe9a8'); rect(8, 3, 3, 4, '#a5c8ea');
+    } else {
+      rect(5, 3, 5, 7, '#ffd36b'); rect(4, 4, 7, 5, '#ffd36b');
+    }
+    function stripeAt(px, py){ var dx = px + 0.5 - 27.5, dy = py + 0.5 - 38, d = Math.sqrt(dx * dx + dy * dy); return d >= 27 || d < 15 ? -1 : Math.floor((27 - d) / 2); }
+    for (y = 11; y < 53 && stripes > 0; y++){
+      for (x = 0; x < 55; x = run){
+        i = y < 38 ? stripeAt(x, y) : stripeAt(x, 37);
+        for (run = x + 1; run < 55 && (y < 38 ? stripeAt(run, y) : stripeAt(run, 37)) === i; run++){}
+        if (i >= 0 && i < stripes) rect(x, y, run - x, 1, STRIPES[i]);
+      }
+    }
+    rect(0, 53, 55, 8, night ? '#8cc4a6' : '#b5e6c8'); rect(0, 53, 55, 1, night ? '#6fae8b' : '#82cfa5');
+    [[4,56],[12,58],[21,55],[33,58],[43,56],[50,59]].forEach(function(p){ rect(p[0], p[1], 2, 1, night ? '#6fae8b' : '#82cfa5'); });
+    return out + '</svg>';
+  }
+  var CLOUD = ["....www.....","..wwwwwww...",".wwwwwwwwww.","wwwwwwwwwwww"];
+  function cloudSvg(){ return smallSvg(CLOUD, {w:'#ffffff'}); }
+
   return {
     STAGE_NAMES: STAGE_NAMES, COLORS: ['sky','pink','mint','lemon','lilac','peach'], PALETTES: PALETTES, svg: svg, pixels: pixels, nightRects: nightRects,
-    poopSvg: poopSvg, ballSvg: ballSvg, snackSvg: snackSvg, roomSvg: roomSvg
+    poopSvg: poopSvg, ballSvg: ballSvg, snackSvg: snackSvg, roomSvg: roomSvg, sceneSvg: sceneSvg, cloudSvg: cloudSvg
   };
 })();
