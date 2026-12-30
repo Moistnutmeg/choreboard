@@ -2,9 +2,9 @@
 
 ## Why I built this instead of using an app
 
-LittleNugget needed a chore chart. The app-store options all wanted the same thing: an account, a cloud sync, usually ads or an in-app purchase wall, and a data-collection policy written for a company's lawyers, not for a parent trying to figure out if their kid remembered to feed the fish. None of that is proportionate to what the problem actually is — a list of chores, a way to tick them off, and a small reward at the end.
+LittleNugget needed a chore chart. The app-store options all wanted the same thing: an account, a cloud sync, usually ads or an in-app purchase wall, and a data-collection policy written for a company's lawyers, not for a parent trying to keep a list of chores. None of that is proportionate to what the problem actually is — a list of chores, a way to tick them off, and a small reward at the end.
 
-So I built Choreboard: a self-hosted chore chart, served from my home server, running on an iPad mounted on the wall. No account. No cloud. No third party ever sees what her chores are or when she does them. (A family chat came later, and it changes part of this. See the update below.)
+So I built Choreboard: a self-hosted chore chart, served from my home server, running on an iPad mounted on the wall. No account. No cloud. No third party ever sees what the chores are or when they get done. (A family chat came later, and it changes part of this. See the update below.)
 
 This write-up is less about the code (it's a small Flask app, nothing exotic) and more about the design decisions behind it, and the handful of real engineering lessons that came out of a project I actually had to keep working for a real user, not just get running once for a screenshot.
 
@@ -18,7 +18,7 @@ Before writing any code, I set one rule: collect the least data possible, and ke
 
 This is privacy-by-design in miniature: not a policy document, just an architecture that makes certain data simply not exist anywhere it could leak from.
 
-**Update, December 2026: the server now holds more than that, and I should say so.** Two later features needed shared state. The virtual pet stores its progress on the server, including how many chores were done today, but not which ones. The family chat stores the last 50 messages between LittleNugget and her parents. Those messages also reach our phones as Home Assistant notifications, and phone notifications normally travel through the phone maker's push service. So the two decisions above still hold for chores, but a compromise of the server today would also reveal recent messages. I kept the store small and gave the parents a button to clear it, and I would not add the chat to a version meant for anyone outside our house without revisiting that.
+**Update, December 2026: the server now holds more than that, and I should say so.** Two later features needed shared state. The virtual pet stores its progress on the server, including how many chores were done today, but not which ones. The family chat stores the last 50 messages in the family. Those messages also reach our phones as Home Assistant notifications, and phone notifications normally travel through the phone maker's push service. So the two decisions above still hold for chores, but a compromise of the server today would also reveal recent messages. I kept the store small and gave the adults a button to clear it, and I would not add the chat to a version meant for anyone outside our house without revisiting that.
 
 ## How it actually works
 
@@ -31,7 +31,7 @@ It's a boring architecture on purpose. Boring is auditable. I can hold the entir
 
 ## What actually went wrong (and what it taught me)
 
-A tutorial project teaches you the happy path. A project LittleNugget actually uses every day for months teaches you the edge cases, because she finds every single one of them.
+A tutorial project teaches you the happy path. A project LittleNugget actually uses every day for months teaches you the edge cases, because a real user finds every single one of them.
 
 **Docker doesn't rebuild what you think it rebuilds.** My first instinct after editing the HTML templates was `docker restart`. Nothing changed — because the templates are baked into the image at *build* time, not read live from disk. I needed a proper rebuild step every time, which is obvious in hindsight and completely invisible the first time you hit it. Lesson: understand what's actually baked into your image versus what's mounted as a live volume, before you start debugging why your change "isn't working."
 
@@ -41,7 +41,7 @@ A tutorial project teaches you the happy path. A project LittleNugget actually u
 
 **localStorage looked like a fine idea for config too — until there was a second device.** My original design put *everything*, including the chore config, in the iPad's `localStorage`. That's fine until you want to edit a chore from your phone and see it show up on the iPad. I moved the config (but deliberately not the completion state) to the server for exactly that reason — a good illustration of "which data needs to sync across devices" and "which data should never leave a device" being two genuinely different questions, not the same question asked twice.
 
-**iOS 12, on the older iPad this actually runs on, doesn't support the CSS `inset` shorthand.** Full-screen overlays needed four explicit properties (`top`, `left`, `width`, `height`) instead of the one-line shorthand I'd have used on a modern browser. A small thing, but a real reminder that "works on my machine" means nothing when your actual user's device is a hand-me-down.
+**The older browser this runs on doesn't support the CSS `inset` shorthand.** Full-screen overlays needed four explicit properties (`top`, `left`, `width`, `height`) instead of the one-line shorthand I'd have used on a modern browser. A small thing, but a real reminder that "works on my machine" means nothing when your actual user's device is a hand-me-down.
 
 ## If this were a provider environment
 
