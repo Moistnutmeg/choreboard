@@ -1,0 +1,4 @@
+# Holds the chat inbox token. Never commit it.
+chat.env
+__pycache__/
+*.bak-*
