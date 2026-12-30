@@ -44,7 +44,7 @@ html, body {
 
 /* HEADER: title, tabs, tools on one row */
 .top { display: flex; align-items: center; flex-shrink: 0; margin-bottom: 16px; }
-.title { flex: 1; font-size: 32px; font-weight: 700; letter-spacing: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title { flex: 1; margin-right: 8px; font-size: 32px; font-weight: 700; letter-spacing: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .sleeps { text-align: center; margin-right: 2px; flex-shrink: 0; }
 .sleeps b { display: block; font-size: 16px; }
@@ -449,7 +449,13 @@ html, body {
 <script src="/static/board-fx.js?v={{ ts }}"></script>
 <script>
 // iOS Safari: 100vh is taller than the visible screen, so the bottom gets cut off. Size to what is really visible.
-function fitApp(){document.getElementById('app').style.height=window.innerHeight+'px';layoutRoom();}
+function fitApp(){document.getElementById('app').style.height=window.innerHeight+'px';layoutRoom();fitTitle();}
+function fitTitle(){ // the countdown and the tabs share this row: shrink the heading until all of it fits
+  var el=document.getElementById('name-display'),px=32;
+  el.style.fontSize=px+'px';
+  while(px>16&&el.scrollWidth>el.clientWidth){px--;el.style.fontSize=px+'px';}
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);
 var CONFIG_URL = window.CHORE_CONFIG_URL || '/api/config';
 var config = null, activeTab = 'daily', onPet = false;
 
@@ -930,6 +936,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 
 function refreshPetUI(){
   document.getElementById('pet-tab-sub').textContent=pet?(pet.stage==='egg'?'Egg':STAGE_LABEL[pet.stage]+(pet.maxed?'':', lvl '+pet.level)):'Egg';
+  fitTitle(); // a longer pet label leaves the heading less room
   if(!config)return;
   if(onPet)renderPetTab();
   updatePet(getDoneArr().length);
@@ -968,6 +975,7 @@ function render(){
   var N=tab.chores.length;
   var all=done.length>=N;
   document.getElementById('name-display').textContent=name?name+'’s jobs':'My jobs';
+  fitTitle();
   document.getElementById('reward-display').textContent=tab.reward;
   document.getElementById('total-n').textContent=N;
   document.getElementById('reward-won').textContent=tab.reward;
